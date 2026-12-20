@@ -62,6 +62,9 @@
 | `scene3d.js` | 3Dの画面（three.js） |
 | `models/*.glb` | 3Dの素材（キャラ・物・景色） |
 | `icons.webp` | ショップなどで使う絵 |
+| `menu.js` | ゲームの案内（種類分け・くわしい説明・きょうのおすすめ） |
+| `modes.webp` | 30のゲームの絵（Blenderで作成） |
+| `logo/` | タイトルロゴ（Blenderで作成。文字ごとに分けて動かす） |
 | `vendor/three.js` | 3D表示の部品（three.js、MITライセンス。`vendor/three-LICENSE.txt`） |
 
 ## 3Dについて
