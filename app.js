@@ -74,15 +74,16 @@ Object.assign(MODES,{
  ninja:['🥷 にんじゃの しゅぎょう','手うらけん・しゃがみ・ジャンプ・しのび足が つぎつぎに 出るよ。見て すぐ 動こう。5こ せいこうで まきもの ＋3まい！'],
  nawa:['🪢 エア大なわ','2人〜4人で カメラの 前に ならんで、同時に とぼう。みんな そろうと 1回！ コインは 名前を えらんだ 人に 入るよ。'],
  keeper:['🧤 ゴールキーパー','とんで くる ボールを、手を 大きく のばして 止めよう。わが 小さく なった ときが 止める ときだよ。2つ 来たら りょう手を 広げて！'],
- dance:['💃 ダンスコピー','お手本の 動きを 見て、つぎの 4はくで まねしよう。ぜんぶ できると「カンペキ」＋2まい！']});
-const STATIC={ninja:1,nawa:1,keeper:1,dance:1,target:1,far:1,dojo:1,warmup:1,pose:1,fruit:1,side:1,punch:1,climb:1,rope:1,row:1,balance:1,reverse:1,flag:1,practice:1};
+ dance:['💃 ダンスコピー','お手本の 動きを 見て、つぎの 4はくで まねしよう。ぜんぶ できると「カンペキ」＋2まい！'],
+ num:['🔟 すうじタッチ','1から 10までの 数字が、1つずつ どこかに 出るよ。見つけて 手を「ピタッ」と あてて タッチ！ 10まで 何びょうかな？ 3回 ちょうせんして、いちばん はやい タイムが 記録に なるよ。']});
+const STATIC={num:1,ninja:1,nawa:1,keeper:1,dance:1,target:1,far:1,dojo:1,warmup:1,pose:1,fruit:1,side:1,punch:1,climb:1,rope:1,row:1,balance:1,reverse:1,flag:1,practice:1};
 const AUTO={dodge:1,limbo:1};   /* 走らなくても 前に すすむ モード */
-const MODEUI={ninja:['#334155','つぎつぎ 出る しゅぎょう'],nawa:['#d97706','2〜4人で そろって とぶ'],keeper:['#16a34a','手を のばして 止めろ！'],dance:['#c026d3','お手本を まねしよう'],target:['#ea580c','投げて 当てろ！'],far:['#4f46e5','3回 投げて 記録に ちょうせん'],dojo:['#b45309','投げ方が 上手に なる'],normal:['#10b981','よけて とんで ゴール'],ghost:['#6366f1','ゴーストと きょうそう'],rhythm:['#ec4899','音に 合わせて 走る'],circuit:['#8b5cf6','おだいに チャレンジ'],boss:['#ef4444','ボスを たおせ！'],
+const MODEUI={num:['#0891b2','見つけて タッチ！ タイムアタック'],ninja:['#334155','つぎつぎ 出る しゅぎょう'],nawa:['#d97706','2〜4人で そろって とぶ'],keeper:['#16a34a','手を のばして 止めろ！'],dance:['#c026d3','お手本を まねしよう'],target:['#ea580c','投げて 当てろ！'],far:['#4f46e5','3回 投げて 記録に ちょうせん'],dojo:['#b45309','投げ方が 上手に なる'],normal:['#10b981','よけて とんで ゴール'],ghost:['#6366f1','ゴーストと きょうそう'],rhythm:['#ec4899','音に 合わせて 走る'],circuit:['#8b5cf6','おだいに チャレンジ'],boss:['#ef4444','ボスを たおせ！'],
  dodge:['#f97316','ボールを よけろ！'],daruma:['#e11d48','ピタッと 止まれ！'],pose:['#0ea5e9','ポーズを まねっこ'],fruit:['#22c55e','手で タッチ！'],side:['#eab308','20びょう チャレンジ'],
  punch:['#dc2626','的を ねらえ！'],climb:['#78716c','手足で のぼれ！'],rope:['#f59e0b','タイミングよく！'],row:['#0284c7','うでで こごう'],balance:['#db2777','かた足で がまん'],limbo:['#0d9488','高さに 合わせて'],calc:['#2563eb','計算して よける'],reverse:['#7c3aed','はんたいに うごけ'],flag:['#e11d48','赤 白 どっち？'],practice:['#64748b','読みとりを ためす'],pair:['#f43f5e','2人で 力を 合わせて'],warmup:['#14b8a6','はじめに やろう']};
 function jump(id){ const el=$(id); if(el) el.scrollIntoView({behavior:'smooth',block:'center'}); }
 function dockView(){ if(!$('dockSum')) return; const m=MODES[ST.mode][0].split(' '), th=THEMES[EQ().course]||THEMES.course_field;
-  $('goIcon').textContent=m[0]; $('dockSum').innerHTML=`<span>${ST.king?'👑 さいごの 大ボス':MODES[ST.mode][0]}</span>${uraNow()?`<span style="background:#6d28d9">${GROW.URANM[uraNow()][0]} うら</span>`:''}<span>${th.e} ${th.nm}</span><span>⏱ ${ST.mode==='far'?'3回 投げる':ST.mode==='side'?'20びょう':ST.mode==='warmup'?'90びょう':(DUR.find(d=>d[0]===ST.dur)||[0,''])[1]}</span><span>💪 ${DIFFS[ST.diff].jp}</span>${ST.sit?'<span>💺 すわって</span>':''}`+(ST.name?`<span>🙂 ${esc(ST.name)}</span>`:''); }
+  $('goIcon').textContent=m[0]; $('dockSum').innerHTML=`<span>${ST.king?'👑 さいごの 大ボス':MODES[ST.mode][0]}</span>${uraNow()?`<span style="background:#6d28d9">${GROW.URANM[uraNow()][0]} うら</span>`:''}<span>${th.e} ${th.nm}</span><span>⏱ ${ST.mode==='far'?'3回 投げる':ST.mode==='num'?'3回 ちょうせん':ST.mode==='side'?'20びょう':ST.mode==='warmup'?'90びょう':(DUR.find(d=>d[0]===ST.dur)||[0,''])[1]}</span><span>💪 ${DIFFS[ST.diff].jp}</span>${ST.sit?'<span>💺 すわって</span>':''}`+(ST.name?`<span>🙂 ${esc(ST.name)}</span>`:''); }
 function helloView(){ if(!$('hello')) return; const me=ST.me; if(!ST.no){ $('hello').innerHTML=''; return; }
   $('hello').innerHTML=`<span class="pill hi">👋 ${esc(ST.name)}さん、きょうも 走ろう！</span>`+(me?`<span class="pill">🪙 ${me.coins}まい</span>${me.streak?`<span class="pill">🔥 ${me.streak}日 れんぞく</span>`:''}<span class="pill">🏅 ${(me.badges||[]).filter(b=>b.got).length}こ</span>${setTitle()?`<span class="pill">${setTitle()}</span>`:''}${me.grow?`<button class="pill pb" onclick="growOpen('map')">⭐ ${me.grow.starN} / 36</button><button class="pill pb" onclick="growOpen('day')">🎁 きょうの ミッション ${me.grow.today.list.filter(q=>q.now>=q.goal).length} / 3</button>`:''}`:''); }
 const ROUTE=[[0,'🚉','東京えき'],[3000,'🗼','東京タワー'],[15000,'✈️','はねだ'],[28000,'⚓','よこはま'],[45000,'⛩️','かまくら'],[80000,'♨️','はこね'],[110000,'🗻','ふじさん'],
@@ -579,7 +580,7 @@ const WU=[{k:'banzai',n:5,e:'🙌',jp:'りょう手を 上に のばして 5び�
 const RAMPROAD={normal:1,ghost:1,dodge:1,limbo:1,boss:1}, RAMPED={ninja:1,keeper:1,dance:1,normal:1,ghost:1,dodge:1,limbo:1,boss:1,punch:1,flag:1,reverse:1,fruit:1,row:1,target:1};
 function ramp(){ if(!G.on) return 0; const tf=clamp((G.dur-G.time)/Math.max(1,G.dur),0,1); return clamp(0.55*tf+0.45*Math.min(1,(G.combo||0)/8),0,1); }
 /* コンボ：れんぞくで 成功した 数。5回ごとに ＋1まい。ミスで 0に もどる */
-const NOCOMBO={far:1,dojo:1,climb:1,row:1,balance:1,warmup:1,side:1,practice:1};
+const NOCOMBO={num:1,far:1,dojo:1,climb:1,row:1,balance:1,warmup:1,side:1,practice:1};
 function comboStep(){ const s=G.dodge+G.jumpOK+(G.mode==='limbo'?0:G.squatOK)+(TOSS[G.mode]?G.th.hit:G.cnt)+G.poses+G.fruits+(G.perfect||0)+(G.bossDodge||0), f=G.hits+(G.caught||0)+(G.miss||0);
   if(G.cs==null){ G.cs=s; G.cf=f; return; }
   if(f>G.cf) G.combo=0;
@@ -978,7 +979,7 @@ function rr(g,x,y,w,h,r){ g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,
 function hud(g,W,H){ if(!G.on&&!G.done) return; const f=Math.max(16,W/45);
   g.textAlign='left'; g.font=`${f*1.3}px Fredoka, sans-serif`;
   const box=(x,txt,c)=>{ g.fillStyle='rgba(0,0,0,.45)'; const w=g.measureText(txt).width+f*1.2; rr(g,x,f*.6,w,f*2,f*.6); g.fill(); g.fillStyle=c||'#fff'; g.fillText(txt,x+f*.6,f*2.05); return x+w+f*.5; };
-  let x=f*.6; x=box(x,`⏱ ${Math.ceil(G.time)}`,G.time<=10?'#fca5a5':'#fff'); if(!TOSS[G.mode]&&G.mode!=='dodge') x=box(x,`🏁 ${Math.floor(G.dist)}m`); { const cx0=x; x=box(x,`　 ${G.coins}`,'#FFE08A'); emo(g,'🪙',cx0+f*1.35,f*2.05,f*1.15); g.textAlign='left'; g.font=`${f*1.3}px Fredoka, sans-serif`; } if(G.hits) box(x,`💥 ${G.hits}`,'#fecaca');
+  let x=f*.6; x=G.mode==='num'?box(x,`${Math.min(3,G.pz.nm.list.length+1)} / 3回目`):box(x,`⏱ ${Math.ceil(G.time)}`,G.time<=10?'#fca5a5':'#fff'); if(!TOSS[G.mode]&&G.mode!=='dodge'&&G.mode!=='num') x=box(x,`🏁 ${Math.floor(G.dist)}m`); { const cx0=x; x=box(x,`　 ${G.coins}`,'#FFE08A'); emo(g,'🪙',cx0+f*1.35,f*2.05,f*1.15); g.textAlign='left'; g.font=`${f*1.3}px Fredoka, sans-serif`; } if(G.hits) box(x,`💥 ${G.hits}`,'#fecaca');
   /* 走りメーター */
   const I=input(), mw=W*.22, mx=f*.6, my=f*3.2; if(!STATIC[G.mode]&&G.mode!=='dodge'){ g.fillStyle='rgba(0,0,0,.45)'; rr(g,mx,my,mw+f*1.6,f*1.5,f*.5); g.fill();
   g.fillStyle='#fff'; g.font=`${f*.9}px "Klee One", sans-serif`; g.fillText('🏃',mx+f*.3,my+f*1.1); g.fillStyle='rgba(255,255,255,.25)'; rr(g,mx+f*1.4,my+f*.4,mw,f*.7,f*.35); g.fill();
@@ -992,7 +993,7 @@ function hud(g,W,H){ if(!G.on&&!G.done) return; const f=Math.max(16,W/45);
   /* モードの 表示（右下） */
   if(G.cd<=0){ let mt=''; if(G.mode==='ghost'&&G.ghostM){ const gd=G.ghostM*Math.max(0,ST.dur-G.time)/ST.dur, df=Math.round(G.dist-gd); mt=`👻 ${G.ghostName||''} ${df>=0?'より '+df+'m 前！':'まで あと '+(-df)+'m'}`; }
     else if(G.mode==='pose') mt=`🧘 ポーズ ${G.poses}こ`; else if(G.mode==='fruit') mt=`🍎 ${G.fruits}こ`; else if(G.mode==='side') mt=`↔️ ${G.side}回`; else if(G.mode==='daruma') mt=`🎎 ピタッ ${G.dar.ok||0}回`+(G.caught?`　✕ ${G.caught}回`:''); else if(G.mode==='dodge') mt=`⚽ ${G.dodge}回 よけた`;
-    else if(G.mode==='ninja') mt=`🥷 ${G.cnt}こ せいこう`; else if(G.mode==='nawa') mt=`🪢 ${G.pz.nw.n}人で ${G.cnt}回`; else if(G.mode==='keeper') mt=`🧤 ${G.cnt}こ 止めた`; else if(G.mode==='dance') mt=`💃 ${G.cnt}こ まね できた`;
+    else if(G.mode==='num') mt=G.pz.nm.best?`🔟 さいこう ${nmT(G.pz.nm.best)}びょう`:'🔟 10まで いそげ！'; else if(G.mode==='ninja') mt=`🥷 ${G.cnt}こ せいこう`; else if(G.mode==='nawa') mt=`🪢 ${G.pz.nw.n}人で ${G.cnt}回`; else if(G.mode==='keeper') mt=`🧤 ${G.cnt}こ 止めた`; else if(G.mode==='dance') mt=`💃 ${G.cnt}こ まね できた`;
     else if(G.mode==='target') mt=`🎯 ${G.cnt}点（${G.th.hit}こ 当たり）`; else if(G.mode==='far') mt=`☄️ さいこう ${G.th.best}m`; else if(G.mode==='dojo') mt=`🥋 ○ ${G.cnt}こ　ゴールド ${G.th.gold}回`;
     else if(G.mode==='warmup') mt=`🤸 ${G.cnt} / ${WU.length}`; else if(G.mode==='pair') mt='👫 ペア';
     else if(G.mode==='punch') mt=`🥊 ${G.cnt}こ`; else if(G.mode==='climb') mt=`🧗 ${(G.cnt*.5).toFixed(1)}m`; else if(G.mode==='rope') mt=`🪢 ${G.cnt}回`; else if(G.mode==='row') mt=`🚣 ${G.cnt}回`; else if(G.mode==='balance') mt=`🦩 さいこう ${G.bal.best.toFixed(1)}びょう`;
@@ -1014,7 +1015,7 @@ function hud(g,W,H){ if(!G.on&&!G.done) return; const f=Math.max(16,W/45);
   const kk=G.cd>0&&!STATIC[G.mode]&&!ST.lite?kumi():null, cx=kk?Math.min(W*.5+H*.36,W-H*.09):W/2;   /* おそろいの きめポーズを 文字で かくさない */
   if(G.cd>0){ if(kk) bigText(g,'おそろい！ '+kk[0],W/2,H*.2,Math.min(H*.055,W*.058),'#fff','rgba(234,88,12,.92)'); }
   if(G.cd>0){ g.font=`${H*(G.cd>3.2?.16:.25)}px Fredoka, sans-serif`; g.fillStyle='#fff'; g.strokeStyle='#085041'; g.lineWidth=H*.015; const t=String(Math.ceil(G.cd)); g.strokeText(t,cx,H*.5); g.fillText(t,cx,H*.5);
-    g.font=`${f*1.4}px "Klee One", sans-serif`; const sub=sitT(({ninja:'しゅぎょうの じゅんび！',nawa:'👫 みんなで よこに ならぼう！',keeper:'ゴールを まもる じゅんび！',dance:'おどる じゅんび！',target:'投げる じゅんび！ 手には 何も 持たないでね',far:'思いきり 投げる じゅんび！',dojo:'お手本を よく 見よう！',pose:'ポーズの じゅんび！',fruit:'手を うごかす じゅんび！',side:'まん中の 線に 立とう！',daruma:'だるまさんが ころんだ！',dodge:'よける じゅんび！',punch:'的を タッチする じゅんび！',climb:'手と ひざを 上げる じゅんび！',rope:'ジャンプの じゅんび！',row:'りょう手を 上げる じゅんび！',balance:'かた足で 立つ じゅんび！',limbo:'くぐる じゅんび！',calc:'答えの 道へ よけよう！',reverse:'はんたいに うごくよ！',flag:'りょう手を 下げて まとう！',practice:'いろいろ うごいて みよう！',warmup:'お手本の とおりに うごこう！',pair:'👫 2人で いっしょに 走ろう！'})[G.mode]||'その場で 走る じゅんび！');
+    g.font=`${f*1.4}px "Klee One", sans-serif`; const sub=sitT(({num:'数字を さがす じゅんび！',ninja:'しゅぎょうの じゅんび！',nawa:'👫 みんなで よこに ならぼう！',keeper:'ゴールを まもる じゅんび！',dance:'おどる じゅんび！',target:'投げる じゅんび！ 手には 何も 持たないでね',far:'思いきり 投げる じゅんび！',dojo:'お手本を よく 見よう！',pose:'ポーズの じゅんび！',fruit:'手を うごかす じゅんび！',side:'まん中の 線に 立とう！',daruma:'だるまさんが ころんだ！',dodge:'よける じゅんび！',punch:'的を タッチする じゅんび！',climb:'手と ひざを 上げる じゅんび！',rope:'ジャンプの じゅんび！',row:'りょう手を 上げる じゅんび！',balance:'かた足で 立つ じゅんび！',limbo:'くぐる じゅんび！',calc:'答えの 道へ よけよう！',reverse:'はんたいに うごくよ！',flag:'りょう手を 下げて まとう！',practice:'いろいろ うごいて みよう！',warmup:'お手本の とおりに うごこう！',pair:'👫 2人で いっしょに 走ろう！'})[G.mode]||'その場で 走る じゅんび！');
     g.strokeText(sub,W/2,H*(kk?.9:.62)); g.fillText(sub,W/2,H*(kk?.9:.62)); }
   else if(G.msgT>0){ g.font=`${f*2.2}px "Kaisei Decol", "Klee One", serif`; g.lineWidth=f*.35; g.strokeStyle='rgba(8,80,65,.9)'; { const my=H*(TOSS[G.mode]?(W<H?.335:.26):STATIC[G.mode]?.78:G.mode==='calc'||G.mode==='daruma'?.4:.3); g.strokeText(G.msg,W/2,my); g.fillStyle=G.msgCol; g.fillText(G.msg,W/2,my); } }
   if(G.lost){ g.fillStyle='rgba(15,23,42,.78)'; g.fillRect(0,0,W,H); g.textAlign='center'; g.fillStyle='#fff'; g.font=`bold ${H*.09}px "Kaisei Decol", "Klee One", serif`; g.fillText('📷 カメラに もどって きてね',W/2,H*.45);
@@ -1056,11 +1057,12 @@ function modeLine(res){ if(PLUS[G.mode]) return plusLine(); if(G.mode==='ghost')
   if(G.mode==='pose') return `<p style="font-size:20px">🧘 まねっこポーズ ${G.poses}こ できた！</p>`; if(G.mode==='fruit') return `<p style="font-size:20px">🍎 フルーツ ${G.fruits}こ ゲット！</p>`;
   if(G.mode==='side') return `<p style="font-size:24px">↔️ はんぷく横とび <b>${G.side}回</b>（20びょう）</p>`;
   if(G.mode==='daruma') return `<p style="font-size:20px">🎎 ${G.caught?'見つかった：'+G.caught+'回':'1回も 見つからなかった！ すごい！'}　ピタッ ${G.dar.ok||0}回${!G.caught&&res.m>=50?' ＋5まい':''}</p>`; return ''; }
-async function endGame(){ G.on=false; G.done=true; SE.end();
+async function endGame(){ if(G.mode==='num') G.dur=Math.max(10,Math.round(G.pz.c/1000)); G.on=false; G.done=true; SE.end();
   const res={m:TOSS[G.mode]?0:Math.floor(G.dist),coin:G.coins,dodge:G.dodge,jump:G.jumpOK,squat:G.squatOK,hit:G.hits,steps:Math.max(0,M.stepCount-G.stepStart),sec:G.dur,diff:G.diff,cnt:G.cnt,poses:G.poses,fruits:G.fruits,side:G.side,caught:G.caught,ctrl:ST.ctrl,course:EQ().course.replace('course_',''),mode:G.mode,perfect:G.perfect,ghostWin:G.mode==='ghost'&&G.ghostM>0&&G.dist>G.ghostM,bossWin:G.bossWin,gates:G.gates,ura:!!G.uraK,king:G.king};
   res.act=Math.round((res.steps+4*Math.max(0,(M.jumps||0)-(G.pj0||0))+4*(G.sqN||0)+(TOSS[G.mode]?6*G.th.n:(G.mode==='nawa'||G.mode==='keeper'||G.mode==='ninja'?4:2)*(G.cnt||0))+2*(G.fruits||0)+5*(G.poses||0)+2*(G.laneN||0)+(G.pairSteps||0))*60/Math.max(10,G.dur));
   { const CNTM={ninja:'こ',nawa:'回',keeper:'こ',dance:'こ',target:'点',far:'m',dojo:'こ',punch:'こ',climb:'回',rope:'回',row:'回',limbo:'本',calc:'問',reverse:'回',flag:'回',warmup:'こ',balance:'びょう',dodge:'回'}; res.unit=CNTM[G.mode]||(G.mode==='pose'?'こ':G.mode==='fruit'?'こ':G.mode==='side'?'回':'m');
     res.val=G.mode==='dodge'?G.dodge:CNTM[G.mode]?G.cnt:G.mode==='pose'?G.poses:G.mode==='fruit'?G.fruits:G.mode==='side'?G.side:res.m; res.combo=G.comboMax||0; }
+  if(G.mode==='num'){ res.tm=Math.round(G.pz.nm.best/10); res.df=({easy:1,normal:2,hard:3}[G.diff]||2)+(ST.sit?3:0); res.val=0; }   /* tm＝タイム（100分の1びょう）、df＝むずかしさ（すわりは べつの 記録） */
   res.score=Math.max(0,res.m+res.coin*10-res.hit*20);
   $('over').className='on';
   const body=(extra)=>`${TOSS[G.mode]?tossResult(res):PLUS[G.mode]||G.mode==='dodge'?plusResult(res):`<h2>🏁 ゴール！</h2><div style="font-family:Fredoka;font-size:64px;color:#F59E0B" class="pop">${res.score}点</div>
@@ -1077,10 +1079,10 @@ async function endGame(){ G.on=false; G.done=true; SE.end();
     const parts=[`とった ${res.coin}`].concat(r.exBonus?[`💓 うんどう ${r.exBonus}`]:[],Math.floor(res.m/50)?[`きょり ${Math.floor(res.m/50)}`]:[],r.modeBonus?[`モード ${r.modeBonus}`]:[],r.dayBonus?[`きょう はじめて ${r.dayBonus}`]:[],r.missionBonus?[`ミッション ${r.missionBonus}`]:[],r.growBonus?[`⭐ ぼうけん ${r.growBonus}`]:[]);
     const earn=growNews(r.news)+`<p style="font-size:20px">🪙 <b>${r.earn}まい</b> ゲット！<span class="muted">（${sp0?'きょうの コインは ここまで！ 1日 '+GROW.DAY_CAP+'まいまでだよ':parts.join('＋')}）</span>${r.me?`<br><span class="muted">いま もっている コイン：${r.me.coins}まい${r.me.streak?`　🔥 ${r.me.streak}日 れんぞく`:''}</span>`:''}</p>`
       +(G.comboMax>=3?`<p>🔥 さいこう <b>${G.comboMax}れんぞく</b>${G.comboCoin?`（コンボで ＋${G.comboCoin}まい）`:''}${G.feverCoin?`（フィーバーで ＋${G.feverCoin}まい）`:''}</p>`:'')
-      +(r.prevBest>0&&G.mode!=='practice'?(res.val>r.prevBest?`<p class="pop" style="font-size:20px">📈 前の さいこう ${r.prevBest}${res.unit} → きょう <b>${res.val}${res.unit}</b>（＋${res.val-r.prevBest}${res.unit}）</p>`:res.val===r.prevBest?`<p>📈 前の さいこうと 同じ <b>${res.val}${res.unit}</b>！</p>`:`<p class="muted">📈 この モードの さいこう ${r.prevBest}${res.unit} まで、あと ${r.prevBest-res.val}${res.unit}</p>`):(res.val>0?`<p class="muted">📈 この モードの はじめての 記録：${res.val}${res.unit}</p>`:''))
+      +(G.mode==='num'?nmRank(r,res):r.prevBest>0&&G.mode!=='practice'?(res.val>r.prevBest?`<p class="pop" style="font-size:20px">📈 前の さいこう ${r.prevBest}${res.unit} → きょう <b>${res.val}${res.unit}</b>（＋${res.val-r.prevBest}${res.unit}）</p>`:res.val===r.prevBest?`<p>📈 前の さいこうと 同じ <b>${res.val}${res.unit}</b>！</p>`:`<p class="muted">📈 この モードの さいこう ${r.prevBest}${res.unit} まで、あと ${r.prevBest-res.val}${res.unit}</p>`):(res.val>0?`<p class="muted">📈 この モードの はじめての 記録：${res.val}${res.unit}</p>`:''))
       +((r.newItems||[]).filter(id=>ALLIDS().includes(id)).length?`<p class="pop" style="font-size:22px">🎁 ごほうび ゲット！ ${r.newItems.filter(id=>ALLIDS().includes(id)).map(id=>itemFace(id)[0]+' '+itemFace(id)[1]).join('、')}（ショップで つけられるよ）</p>`:'')
       +((r.newBadges||[]).length?`<p class="pop" style="font-size:22px">🏅 しょうごう ゲット！ ${r.newBadges.map(b=>b.e+' '+esc(b.nm)).join('、')}</p>`:'');
-    $('overBody').innerHTML=body(earn+(r.newBest?'<p class="pop" style="font-size:24px">🎉 自分の 最高記録 こうしん！</p>':`<p class="muted">自分の 最高記録：${r.best}点</p>`)+restMsg()); }
+    $('overBody').innerHTML=body(earn+(G.mode==='num'?'':r.newBest?'<p class="pop" style="font-size:24px">🎉 自分の 最高記録 こうしん！</p>':`<p class="muted">自分の 最高記録：${r.best}点</p>`)+restMsg()); }
   catch(e){ $('overBody').innerHTML=body('<p style="color:#b45309">⚠️ '+esc(e)+'</p>'); }
 }
 function again(){ $('over').className=''; if(ST.ctrl==='cam'&&stream&&base){ startGame(); } else toSetup(); }

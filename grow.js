@@ -18,11 +18,12 @@ const GROW=(()=>{
   const DROP={field:'back_bee',sea:'hand_crab',castle:'hat_kabuto',dino:'hat_trex',candy:'hat_cake',snow:'hat_yeti',xmas:'hand_baton',undersea:'back_kraken',night:'back_bat',volcano:'hand_flame',future:'back_mecha',space:'hat_ufo',king:'back_king'};
   const STARCH={sea:'chara_captain',castle:'chara_tengu',snow:'chara_snowqueen',undersea:'chara_mermaid'};
   /* メダル（銅・銀・金・にじ）：[記録の 名前（#は 合計の 回数）, めやす, 数え方] */
-  const MEDAL={ninja:['cnt',[5,10,15,22],'こ'],nawa:['cnt',[8,16,28,45],'回'],keeper:['cnt',[8,15,23,34],'こ'],dance:['cnt',[8,16,26,40],'こ'],normal:['m',[150,250,350,450],'m'],ghost:['#ghostWin',[1,3,7,15],'回 勝つ'],rhythm:['perfect',[15,30,60,100],'Perfect'],circuit:['gates',[2,4,6,9],'ゲート'],boss:['#bossWin',[1,3,6,12],'回 たおす'],dodge:['dodge',[10,18,28,40],'回 よける'],daruma:['m',[50,100,150,200],'m'],
+  const LESS={num:1};   /* 小さい ほうが よい 記録（タイム） */
+  const MEDAL={num:['tm',[25,16,12,9],'びょう いない'],ninja:['cnt',[5,10,15,22],'こ'],nawa:['cnt',[8,16,28,45],'回'],keeper:['cnt',[8,15,23,34],'こ'],dance:['cnt',[8,16,26,40],'こ'],normal:['m',[150,250,350,450],'m'],ghost:['#ghostWin',[1,3,7,15],'回 勝つ'],rhythm:['perfect',[15,30,60,100],'Perfect'],circuit:['gates',[2,4,6,9],'ゲート'],boss:['#bossWin',[1,3,6,12],'回 たおす'],dodge:['dodge',[10,18,28,40],'回 よける'],daruma:['m',[50,100,150,200],'m'],
     pose:['poses',[4,7,10,15],'こ'],fruit:['fruits',[20,35,50,80],'こ'],side:['side',[20,30,40,50],'回'],punch:['cnt',[15,30,45,70],'こ'],climb:['cnt',[30,60,90,140],'回'],rope:['cnt',[15,30,45,80],'回'],row:['cnt',[15,25,35,60],'回'],balance:['cnt',[5,10,20,40],'びょう'],
     limbo:['cnt',[8,14,20,36],'本'],calc:['cnt',[3,6,9,15],'問'],reverse:['cnt',[8,14,20,35],'回'],flag:['cnt',[8,14,20,35],'回'],pair:['m',[80,150,220,300],'m'],warmup:['#wu',[1,5,10,20],'回 ぜんぶ できる'],target:['cnt',[12,24,38,55],'点'],far:['cnt',[20,35,55,80],'m'],dojo:['cnt',[12,30,55,80],'この ○']};
   const RANK=[['―','まだ'],['🥉','銅'],['🥈','銀'],['🥇','金'],['🌈','にじ']];
-  const BODY=[['run','🏃','走る',['normal','ghost','rhythm']],['jump','🦘','とぶ',['rope','nawa','normal']],['squat','🧘','しゃがむ',['ninja','limbo','circuit','balance']],['dodge','💨','よける',['dodge','keeper','side','calc']],['arm','💪','うで',['target','dojo','punch','dance','climb','row','flag']]];
+  const BODY=[['run','🏃','走る',['normal','ghost','rhythm']],['jump','🦘','とぶ',['rope','nawa','normal']],['squat','🧘','しゃがむ',['ninja','limbo','circuit','balance']],['dodge','💨','よける',['dodge','keeper','side','calc']],['arm','💪','うで',['target','dojo','punch','dance','climb','row','flag','num']]];
   const EGG=[[2000,'pet_star'],[6000,'pet_unicorn'],[15000,'pet_drake']], EVO=[0,5,15,30,50,75,100];
   /* あいぼうの 7だん階の 名前 */
   const PETNM={chick:'ひよこ,わかどり,金の とり,火の ひな,ほのおの とり,ばくえんの とり,フェニックス',turtle:'かめ,とげがめ,金の かめ,わか葉の かめ,森の かめ,大地の かめ,ガイアタートル',puppy:'こいぬ,わんぱく犬,金の 犬,ビリビリ犬,いなずま犬,かみなり犬,サンダーウルフ',robo:'ちびロボ,パワーロボ,金の ロボ,エナジーロボ,ターボロボ,ギガロボ,ウルトラロボ',flamingo:'フラミンゴ,おしゃれフラミンゴ,金の フラミンゴ,ハートの とり,ときめきの とり,バラの 女王,ラブリークイーン',unicorn:'ユニコーン,スターユニコーン,金の ユニコーン,ジュエルユニコーン,クリスタルホース,オーロラホース,ペガサスキング',drake:'ちびドラゴン,やんちゃドラゴン,金の ドラゴン,ほのおドラゴン,マグマドラゴン,ばくえんドラゴン,ドラゴンキング',
@@ -37,14 +38,14 @@ const GROW=(()=>{
   const dayMis=d=>{ const a=d.split('/').map(Number); let s=a[0]*372+a[1]*31+a[2]; const L=DAY.slice(), out=[]; while(out.length<3){ s=(s*1103515245+12345)%2147483648; out.push(L.splice(Math.floor(s/65536)%L.length,1)[0]); } return out; };
   const level=xp=>Math.min(99,Math.floor((1+Math.sqrt(1+4*xp/50))/2)), need=n=>50*n*(n-1);
   const stage=n=>EVO.filter(x=>n>=x).length||1;
-  const rank=(m,v)=>MEDAL[m]?MEDAL[m][1].filter(x=>v>=x).length:0;
+  const rank=(m,v)=>MEDAL[m]?MEDAL[m][1].filter(x=>LESS[m]?v>0&&v<=x:v>=x).length:0;
   const start=()=>({st:{},md:{},xp:{run:0,jump:0,squat:0,dodge:0,arm:0},pet:{},bk:{},king:0,day:{}});
   /* 走った 記録を 1つずつ 足していく（r＝記録、d＝日づけ） */
   function add(g,r,d){ const v=n=>r[n]||0, q={m:v('m'),hit:v('hit'),coin:v('coin'),jump:v('jump'),squat:v('squat'),dodge:v('dodge'),combo:v('combo'),steps:v('steps'),bossWin:r.bossWin}, c=r.course, M=MAP.find(x=>x[0]===c), md=r.mode;
     if(M&&RUN[md]){ const s=g.st[c]||(g.st[c]=[0,0,0,0]); [1,2,3].forEach(i=>{ if(M[i][1](q)) s[i-1]=1; }); if(r.ura&&q.m>=URA_M) s[3]=1; }
-    if(MEDAL[md]){ const f=MEDAL[md][0]; g.md[md]=f==='#wu'?(g.md[md]||0)+(v('cnt')>=6?1:0):f[0]==='#'?(g.md[md]||0)+(r[f.slice(1)]?1:0):Math.max(g.md[md]||0,v(f)); }
-    const X=g.xp, n=v('cnt'), arm=md==='fruit'?v('fruits'):md==='pose'?v('poses'):({dance:1,keeper:1,ninja:1,punch:1,climb:1,row:1,flag:1,target:1,dojo:1})[md]?n:md==='far'&&n?6:0;
-    X.run+=v('steps')||(RUN[md]?Math.floor(q.m/3):0); X.jump+=q.jump*5+(md==='rope'||md==='nawa'?n*3:md==='ninja'?n*2:0); X.squat+=(md==='limbo'?n:q.squat)*5+v('gates')*8+(md==='balance'?n*3:md==='ninja'?n*2:0); X.dodge+=q.dodge*3+v('side')*2+(md==='calc'?n*6:0)+(md==='reverse'||md==='keeper'?n*4:0); X.arm+=({dance:3,keeper:1,ninja:1,target:3,dojo:2,far:8,punch:3,fruit:2,climb:2,row:3,flag:5,pose:10})[md]*arm||0;
+    if(MEDAL[md]){ const f=MEDAL[md][0]; if(LESS[md]){ const s=v('tm')/100; if(s) g.md[md]=Math.min(g.md[md]||1e9,s); } else g.md[md]=f==='#wu'?(g.md[md]||0)+(v('cnt')>=6?1:0):f[0]==='#'?(g.md[md]||0)+(r[f.slice(1)]?1:0):Math.max(g.md[md]||0,v(f)); }
+    const X=g.xp, n=v('cnt'), arm=md==='fruit'?v('fruits'):md==='pose'?v('poses'):({num:1,dance:1,keeper:1,ninja:1,punch:1,climb:1,row:1,flag:1,target:1,dojo:1})[md]?n:md==='far'&&n?6:0;
+    X.run+=v('steps')||(RUN[md]?Math.floor(q.m/3):0); X.jump+=q.jump*5+(md==='rope'||md==='nawa'?n*3:md==='ninja'?n*2:0); X.squat+=(md==='limbo'?n:q.squat)*5+v('gates')*8+(md==='balance'?n*3:md==='ninja'?n*2:0); X.dodge+=q.dodge*3+v('side')*2+(md==='calc'?n*6:0)+(md==='reverse'||md==='keeper'?n*4:0); X.arm+=({num:2,dance:3,keeper:1,ninja:1,target:3,dojo:2,far:8,punch:3,fruit:2,climb:2,row:3,flag:5,pose:10})[md]*arm||0;
     if(r.pet) g.pet[r.pet]=(g.pet[r.pet]||0)+1; if(r.bossWin){ if(r.king) g.king++; else g.bk[c]=(g.bk[c]||0)+1; }
     const D=g.day[d]||(g.day[d]={m:0,jump:0,squat:0,dodge:0,coin:0,kinds:0,arm:0,nomiss:0,combo:0,sec:0,_k:{}}); ['m','jump','squat','dodge','coin'].forEach(k=>D[k]+=q[k]); D.arm+=arm; D.sec+=v('sec'); if(md!=='practice') D._k[md]=1; D.kinds=Object.keys(D._k).length; if(q.m>=100&&!q.hit&&RUN[md]) D.nomiss=1; D.combo=Math.max(D.combo,q.combo); }
   function fin(g,total,today){ const S=c=>g.st[c]||[0,0,0,0];
@@ -106,7 +107,7 @@ function gDay(g){ const T=g.today, n=T.list.filter(q=>q.now>=q.goal).length;
    <div class="gchest ${T.done?'open':''}">${T.done?'🎉 たからばこが 開いた！ ＋20まい':'🎁 ぜんぶ できると、たからばこが 開くよ（＋20まい）'}</div><p class="muted">ミッションは 毎日 かわるよ。コインは 1日 ${GROW.DAY_CAP}まいまで（星・メダル・ミッションの ごほうびは べつ）。つかれたら 休もう。</p>`; }
 /* 🥇 メダル */
 function gMedal(g){ return `<p class="gsum">メダル <b>${g.medalN}</b> / ${Object.keys(GROW.MEDAL).length*4}</p><div class="gmed">${Object.keys(GROW.MEDAL).map(m=>{ const q=GROW.MEDAL[m], r=g.rk[m], v=g.md[m]||0, nx=q[1][r], t=MODES[m][0].split(' ');
-    return `<button onclick="gMode('${m}')" class="r${r}"><span>${r?GROW.RANK[r][0]:'<i>'+t[0]+'</i>'}</span><b>${t.slice(1).join(' ')}</b><small>いま ${v}</small><small>${nx?`つぎ ${GROW.RANK[r+1][0]} ${nx}${q[2]}`:'🎉 さいこう！'}</small></button>`; }).join('')}</div><p class="muted">おすと、その モードを えらべるよ。メダル 1つで ＋5まい。</p>`; }
+    return `<button onclick="gMode('${m}')" class="r${r}"><span>${r?GROW.RANK[r][0]:'<i>'+t[0]+'</i>'}</span><b>${t.slice(1).join(' ')}</b><small>いま ${v||(m==='num'?'まだ':0)}</small><small>${nx?`つぎ ${GROW.RANK[r+1][0]} ${nx}${q[2]}`:'🎉 さいこう！'}</small></button>`; }).join('')}</div><p class="muted">おすと、その モードを えらべるよ。メダル 1つで ＋5まい。</p>`; }
 function gMode(m){ ST.mode=m; ST.king=false; saveSet(); chips(); SE.tick(); toast(MODES[m][0]+' を えらんだよ'); jump('goBtn'); }
 /* 💪 からだレベル */
 function gBody(g){ const low=GROW.BODY.slice().sort((a,b)=>g.xp[a[0]]-g.xp[b[0]])[0];

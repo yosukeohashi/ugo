@@ -4,7 +4,7 @@
    ・場所は カメラの わくの 左上を 0、右下を 1 と する
    ・3Dの ものは scene3d.js の SG3 が えがき、ここの 絵は 文字と 2Dの ときの 絵
    ========================================================================== */
-const PLUS={ninja:1,nawa:1,keeper:1,dance:1};
+const PLUS={num:1,ninja:1,nawa:1,keeper:1,dance:1};
 const camAsp=()=>SMALL.width/Math.max(1,SMALL.height);
 
 /* ---------- すわって あそぶ：腕と 上半身だけの 読みとり ----------
@@ -64,7 +64,8 @@ function plusInit(){ const n=clamp(PAIR.n>=2?PAIR.n:NWN,2,4); G.pz={c:0,
    nj:{st:'rest',until:900,bag:[],k:'',ok:false,ev:null,maki:0,sn:0},
    nw:{n,P:[...Array(n)].map((_,i)=>Object.assign(mkMini(),{x:(i+.5)/n,jumpAt:0})),hold:0,res:null,best:0},
    kp:{balls:[],next:900,n:0,shot:0,last:0,rep:0},
-   dn:{bt:-4,ph:-1,seq:[],hit:[],half:-99,full:0,pf:0,fx:null}}; if(PLUS[G.mode]) THROW.reset(); }
+   dn:{bt:-4,ph:-1,seq:[],hit:[],half:-99,full:0,pf:0,fx:null},
+   nm:{st:'rdy',u:350,k:1,tm:0,x:.5,y:.5,age:0,list:[],best:0,fx:null,px:.5,py:.3}}; if(G.mode==='num') G.time=G.dur=180; if(PLUS[G.mode]) THROW.reset(); }
 /* 33か所の 点が とどくたび */
 function plusPose(all,raw,t){ if(G.on&&G.mode==='ninja'&&raw&&base&&!G.paused) THROW.feed(raw,t,base,camAsp()).forEach(e=>{ if(e.k==='throw') G.pz.nj.ev={t,hand:e.hand,power:e.power}; }); }
 /* 大なわ：うつって いる 人を 左から 数え、前の 場所に いちばん 近い 人と むすびつける */
@@ -75,7 +76,7 @@ function nawaPose(all,t){ const C=peopleOf(all); PAIR.n=C.length; if(!G.on||G.mo
   pr.forEach(([d,i,j])=>{ if(ui[i]||uj[j]||(d>.22&&t-Q[i].seen<900)) return; ui[i]=uj[j]=1; const p=Q[i], lm=C[j]; miniStep(p,lm,t); p.x=1-shX(lm); p.lm=lm; const n=P(lm,0); p.hx=n.x; p.hy=n.y-.12*Math.max(.5,shW(lm)/.12); }); }
 
 /* ---------- すすめる ---------- */
-function plusStep(dt,t){ const Z=G.pz; Z.c+=dt*1000; ({ninja:njStep,nawa:nwStep,keeper:kpStep,dance:dnStep})[G.mode](Z,dt,t); }
+function plusStep(dt,t){ const Z=G.pz; Z.c+=dt*1000; ({num:nmStep,ninja:njStep,nawa:nwStep,keeper:kpStep,dance:dnStep})[G.mode](Z,dt,t); }
 const DK=()=>({easy:1.2,normal:1,hard:.85})[G.diff]||1;
 
 /* 🥷 にんじゃの しゅぎょう */
@@ -137,9 +138,39 @@ function dnStep(Z,dt,t){ const D=Z.dn, bpm=({easy:82,normal:94,hard:106})[G.diff
   if(!D.done&&D.hit.every(x=>x>0)){ D.done=true; D.full++; G.coins+=2; say('カンペキ！ ＋2','#fde047'); } }
 function dnClose(D){ if(D.ph<0) return; D.hit.forEach((x,i)=>{ if(!x){ D.hit[i]=-1; G.miss=(G.miss||0)+1; } }); }
 
+/* 🔟 すうじタッチ：1〜10が 1つずつ、どこに 出るか わからない。3回 やって、いちばん はやい タイムが 記録。
+   r＝タッチの 大きさ（わくの 高さ＝1）、w＝体から どれだけ はなれて 出るか、d＝どこまで 下に 出るか（体の 長さ＝1）。
+   NMH＝手を 止めて いる 時間(ms)。手を ふり回して いる だけでは とれない ように する */
+const NMK={easy:{r:.105,w:1,d:1.1},normal:{r:.088,w:1.35,d:1.35},hard:{r:.072,w:1.8,d:1.75}}, NMH=150, NMC=['#ef4444','#f97316','#eab308','#22c55e','#14b8a6','#0ea5e9','#3b82f6','#8b5cf6','#d946ef','#f43f5e'];
+const nmT=ms=>(Math.round(ms/10)/100).toFixed(2), nmK=()=>NMK[G.diff]||NMK.normal, nmD=(ax,ay,bx,by)=>Math.hypot((ax-bx)*4/3,ay-by);
+/* 手や 前の 数字から はなれた、手の とどく 場所に 出す（手の 上に いきなり 出ない ように） */
+function nmPlace(N){ const K=nmK(), T=base.torso, sw=base.sw, rx=Math.max(.13,(sw*.5+T*K.w*.75)*(ST.sit?.85:1)), y0=Math.max(.27,base.shY-T*K.w*.9), y1=Math.min(.86,base.shY+T*(ST.sit?.75:K.d)), H=hands(); let b=null, bs=-9;
+  for(let i=0;i<40;i++){ const x=clamp(base.cx+(Math.random()*2-1)*rx,.09,.91), y=y0+Math.random()*Math.max(.1,y1-y0), dp=nmD(x,y,N.px,N.py), dh=Math.min(9,...H.map(h=>nmD(x,y,h.x,h.y))), face=nmD(x,y,base.cx,base.shY-T*.45)<.1, s=Math.min(dp-.24,dh-K.r-.12)-(face?.3:0); if(s>bs){ bs=s; b=[x,y]; } if(s>=0) break; }
+  N.x=b[0]; N.y=b[1]; N.age=0; N.hold=0; }
+function nmStep(Z,dt){ const N=Z.nm, ms=dt*1000; if(N.st==='fin'){ N.u-=ms; if(N.u<=0) G.time=0; return; }
+  if(N.st==='rdy'){ const a=Math.ceil(N.u/1000); N.u-=ms; if(N.list.length&&Math.ceil(N.u/1000)!==a&&N.u>0&&N.u<3000) SE.tick(); if(N.u<=0){ N.st='go'; N.k=1; N.tm=0; N.px=base.cx; N.py=base.shY; nmPlace(N); if(N.list.length) SE.go(); } return; }
+  N.tm+=ms; N.age+=ms; const r=nmK().r; N.hold=hands().some(h=>nmD(h.x,h.y,N.x,N.y)<r)?N.hold+ms:0; if(N.hold<NMH) return;
+  G.cnt++; N.fx={k:N.k,x:N.x,y:N.y,c:Z.c}; N.px=N.x; N.py=N.y; beep([[440*Math.pow(2,[0,2,4,5,7,9,11,12,14,16][N.k-1]/12),.12,'triangle']],.12);
+  if(N.k<10){ N.k++; nmPlace(N); return; }
+  const top=!N.best||N.tm<N.best; N.list.push(N.tm); if(top) N.best=N.tm; N.top=top&&N.list.length>1; G.coins+=5; SE.go(); N.k=11; if(N.list.length<3){ N.st='rdy'; N.u=5000; } else { N.st='fin'; N.u=2200; } }
+/* けっか画面の ならび（同じ むずかしさ どうしで くらべる） */
+function nmRank(r,res){ const nm=DIFFS[G.diff].jp+(ST.sit?'・すわって':''); if(!res.tm) return ''; const f=c=>(c/100).toFixed(2), p=r.prevBest, L=r.numTop||[];
+  return (!p?`<p class="muted">📈 はじめての 記録：${f(res.tm)}びょう</p>`:res.tm<p?`<p class="pop" style="font-size:22px">🎉 自分の 最高記録！ ${f(p)} → <b>${f(res.tm)}びょう</b>（${f(p-res.tm)}びょう はやい）</p>`:`<p class="muted">📈 自分の 最高記録：${f(p)}びょう</p>`)
+    +(L.length?`<p style="margin:8px 0 2px"><b>🏆 はやい 人 ランキング（${nm}）</b></p><div style="display:inline-block;text-align:left;font-size:18px">${L.map((q,i)=>`<div${q.no===ST.no?' style="color:#b45309;font-weight:bold"':''}>${['🥇','🥈','🥉'][i]||'　'+(i+1)+'.'} ${esc(q.name)}　${f(q.tm)}びょう</div>`).join('')}</div>`:''); }
+
 /* ---------- かく（文字・2Dの 絵） ---------- */
 function bar(g,B,y,a,col){ const bw=B.w*.6, bx=B.x+B.w*.2; a=clamp(a,0,1); g.fillStyle='rgba(255,255,255,.35)'; rr(g,bx,y,bw,12,6); g.fill(); if(a>.02){ g.fillStyle=col||'#fde047'; rr(g,bx,y,bw*a,12,6); g.fill(); } }
 function plusDraw(g,B,t,L3){ const Z=G.pz, m=G.mode, sx=x=>B.x+x*B.w, sy=y=>B.y+y*B.h, on=G.cd<=0, c=Z.c;
+  if(m==='num'&&on){ const N=Z.nm, h=B.h*.12, x0=B.x+B.w*.02, w=B.w*.96, y0=B.y+8, cw=w*.7/10, go=N.st==='go';
+    g.fillStyle='rgba(255,255,255,.93)'; rr(g,x0,y0,w,h,18); g.fill(); g.textAlign='center';
+    for(let i=1;i<=10;i++){ const x=x0+cw*(i-.4), y=y0+h/2, ok=i<N.k, now=go&&i===N.k, r=Math.min(cw*.44,h*.4)*(now?1.1+.06*Math.sin(t/120):1); g.fillStyle=ok?NMC[i-1]:now?'#fef08a':'#e2e8f0'; g.beginPath(); g.arc(x,y,r,0,7); g.fill(); if(now){ g.strokeStyle='#ca8a04'; g.lineWidth=3; g.stroke(); } g.font=`bold ${r*1.1}px Fredoka, sans-serif`; g.fillStyle=ok?'#fff':now?'#854d0e':'#94a3b8'; g.fillText(i,x,y+r*.4); }
+    g.font=`bold ${h*.52}px Fredoka, sans-serif`; g.fillStyle='#0e7490'; g.fillText(nmT(N.tm),x0+w*.855,y0+h*.69,w*.25);
+    if(go&&!L3){ const x=sx(N.x), y=sy(N.y), r=B.h*nmK().r*Math.min(1,N.age/140+.2); g.fillStyle=NMC[N.k-1]; g.beginPath(); g.arc(x,y,r,0,7); g.fill(); g.strokeStyle='#fff'; g.lineWidth=6; g.stroke(); g.font=`bold ${r*1.25}px Fredoka, sans-serif`; g.fillStyle='#fff'; g.fillText(N.k,x,y+r*.44); }
+    if(go&&N.age>2500){ const a=(N.age%900)/900; g.globalAlpha=1-a; g.strokeStyle='#fde047'; g.lineWidth=6; g.beginPath(); g.arc(sx(N.x),sy(N.y),B.h*(nmK().r+.16*a),0,7); g.stroke(); g.globalAlpha=1; }   /* なかなか 見つからない ときは 波で 知らせる */
+    hands().forEach(q=>{ g.fillStyle='rgba(253,224,71,.6)'; g.beginPath(); g.arc(sx(q.x),sy(q.y),B.h*.03,0,7); g.fill(); });
+    if(!go&&N.list.length){ const last=N.list[N.list.length-1], S=Math.ceil(N.u/1000), cx=B.x+B.w/2, fin=N.st==='fin', cd=!fin&&S<=3; g.fillStyle='rgba(15,23,42,.6)'; rr(g,B.x+B.w*.14,B.y+B.h*.28,B.w*.72,B.h*.46,24); g.fill();
+      bigText(g,cd?(N.list.length+1)+'回目 いくよ！':N.top?'記録 こうしん！':N.list.length+'回目の タイム',cx,B.y+B.h*.4,B.h*.075,'#fde047','rgba(15,23,42,.9)'); bigText(g,cd?S:nmT(last)+' びょう',cx,B.y+B.h*(cd?.63:.58),B.h*(cd?.2:.15),'#fff','rgba(14,116,144,.95)');
+      if(!cd) bigText(g,fin?'さいこう '+nmT(N.best)+' びょう':'手を 下ろして ひと休み',cx,B.y+B.h*.69,B.h*.05,'#cffafe','rgba(15,23,42,.9)'); } }
   if(m==='ninja'&&on){ const N=Z.nj, q=NJ[N.k], go=N.st==='go';
     if(!go) panel(g,B,[[N.st==='end'?(N.res>0?'おみごと！':'つぎが あるさ！'):'つぎの しゅぎょう…'],['🥷 '+G.cnt+'こ せいこう　'+njRank(G.cnt),'#b45309']]);
     else { panel(g,B,[[ST.sit?q.sit:q.jp,{throw:'#1d4ed8',squat:'#dc2626',jump:'#b45309',sneak:'#6d28d9'}[N.k]],[N.k==='sneak'?'👣 '+N.good+' / '+N.need+'　'+q.sub:ST.sit&&N.k==='squat'?'頭を さげて かわそう':q.sub,'#374151']]); bar(g,B,B.y+B.h*.265,1-(c-N.t0)/N.len); }
@@ -167,7 +198,7 @@ function plusDraw(g,B,t,L3){ const Z=G.pz, m=G.mode, sx=x=>B.x+x*B.w, sy=y=>B.y+
     if(!L3&&!D.copy){ g.fillStyle='rgba(255,255,255,.85)'; rr(g,B.x+12,B.y+B.h*.5,B.w*.24,B.h*.47,18); g.fill(); dmFig(g,D.seq[D.i],B.x+12+B.w*.12,B.y+B.h*.79,B.h*.28,'#1d4ed8'); } } }
 
 /* ---------- けっか ---------- */
-function plusLine(){ const Z=G.pz, b=s=>`<p style="font-size:22px">${s}</p>`; return {ninja:()=>b(`🥷 しゅぎょう <b>${G.cnt}こ</b> せいこう！ きみは「<b>${njRank(G.cnt)}</b>」`)+(Z.nj.maki?b(`📜 まきもの ${Z.nj.maki}本`):''),nawa:()=>b(`🪢 ${Z.nw.n}人で <b>${G.cnt}回</b> そろった！（れんぞく さいこう ${Z.nw.best}回）`),
+function plusLine(){ const Z=G.pz, b=s=>`<p style="font-size:22px">${s}</p>`; return {num:()=>Z.nm.list.length?`<p style="font-size:20px">${Z.nm.list.map((v,i)=>`${i+1}回目 <b>${nmT(v)}</b>`).join('　')}</p>`:'<p>10まで タッチ できると タイムが のこるよ。</p>',ninja:()=>b(`🥷 しゅぎょう <b>${G.cnt}こ</b> せいこう！ きみは「<b>${njRank(G.cnt)}</b>」`)+(Z.nj.maki?b(`📜 まきもの ${Z.nj.maki}本`):''),nawa:()=>b(`🪢 ${Z.nw.n}人で <b>${G.cnt}回</b> そろった！（れんぞく さいこう ${Z.nw.best}回）`),
    keeper:()=>b(`🧤 ボールを <b>${G.cnt}こ</b> 止めた！（ゴール された ${G.miss||0}こ）`),dance:()=>b(`💃 <b>${G.cnt}こ</b> まね できた！（ピッタリ ${Z.dn.pf}こ・カンペキ ${Z.dn.full}回）`)}[G.mode](); }
-function plusResult(res){ const ms=G.mode==='dodge'?G.hits:G.miss||0, U={ninja:['🥷','せいこう'],nawa:['🪢','そろった'],keeper:['🧤','止めた'],dance:['💃','まね できた'],dodge:['⚽','よけた']}[G.mode], box=(e,v,t)=>`<div><div class="e">${e}</div><b>${v}</b><span class="muted">${t}</span></div>`;
+function plusResult(res){ if(G.mode==='num') return `<h2>🔟 すうじタッチ</h2><div style="font-family:Fredoka;font-size:64px;color:#0891b2" class="pop">${res.tm?(res.tm/100).toFixed(2)+'<span style="font-size:.45em"> びょう</span>':'—'}</div>`; const ms=G.mode==='dodge'?G.hits:G.miss||0, U={ninja:['🥷','せいこう'],nawa:['🪢','そろった'],keeper:['🧤','止めた'],dance:['💃','まね できた'],dodge:['⚽','よけた']}[G.mode], box=(e,v,t)=>`<div><div class="e">${e}</div><b>${v}</b><span class="muted">${t}</span></div>`;
   return `<h2>🏁 おわり！</h2><div style="font-family:Fredoka;font-size:64px;color:#F59E0B" class="pop">${res.val}${res.unit}</div><div class="legend" style="grid-template-columns:repeat(3,1fr);margin:10px 0">${box(U[0],res.val+res.unit,U[1])}${box('🔥',(G.comboMax||0)+'回','さいこう れんぞく')}${box(icE('🪙'),res.coin+'まい','コイン')}</div><p>${ms?`${G.mode==='dodge'?'あたった':'おしかった'}：${ms}回`:res.val?'ノーミス！ すごい！🎉':'つぎは できるよ！'}</p>`; }

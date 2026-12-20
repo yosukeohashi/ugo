@@ -30,7 +30,7 @@ const STORE=(()=>{
     ((d&&Array.isArray(d.players))?d.players:[]).slice(0,MAXP).forEach(p=>{ const no=num(p&&p.no,1e6), name=String((p&&p.name)||'').trim().slice(0,12); if(!no||!name||seen[no]) return; seen[no]=1;
       const items=[...new Set(Array.isArray(p.items)?p.items.filter(known):[])], S=Array.isArray(p.sets)?p.sets:[];
       out.players.push({no,name,spent:num(p.spent,1e9),items,equip:cleanEq(p.equip),sets:[0,1,2].map(i=>S[i]?cleanEq(S[i]):null),gacha:String(p.gacha||'').slice(0,10)}); });
-    const N=['m','coin','hit','dodge','jump','squat','steps','sec','bonus','perfect','gates','val','cnt','poses','fruits','side','caught','combo'];
+    const N=['m','coin','hit','dodge','jump','squat','steps','sec','bonus','perfect','gates','val','cnt','poses','fruits','side','caught','combo','tm','df'];
     ((d&&Array.isArray(d.log))?d.log:[]).forEach(r=>{ if(!r||!seen[r.no]||!(Number(r.t)>0)||!(Number(r.t)<4e12)) return; const q={t:Number(r.t),no:Number(r.no),mode:String(r.mode||'normal').replace(/[^a-z]/g,'').slice(0,10),course:String(r.course||'field').replace(/[^a-z]/g,'').slice(0,12)};
       N.forEach(k=>{ const v=num(r[k],99999); if(v) q[k]=v; }); if(r.ghostWin) q.ghostWin=1; if(r.bossWin) q.bossWin=1; if(r.ura) q.ura=1; if(r.king) q.king=1; if(known(r.pet)&&slotOf(r.pet)==='pet') q.pet=r.pet; out.log.push(q); });
     out.log.sort((a,b)=>a.t-b.t); return out; }
@@ -50,7 +50,8 @@ const STORE=(()=>{
       k.runs++; ['m','coin','jump','squat','dodge','steps','gates','poses','fruits'].forEach(n=>k[n]+=v(n));
       DE[d]=(DE[d]||0)+v('coin')+Math.floor(m/50)+v('bonus'); GROW.add(k.g,r,d); if(m>=100&&!v('hit')) k.nomiss++; if(r.ghostWin) k.ghostWin++; if(r.bossWin) k.bossWin++;
       k.rhythmMax=Math.max(k.rhythmMax,v('perfect')); k.sideMax=Math.max(k.sideMax,v('side')); if(md==='daruma'&&m>=50&&!v('caught')) k.darumaOK++; if(md==='pair') k.pair++;
-      if(v('cnt')) k.mc[md]=(k.mc[md]||0)+v('cnt'); if(md==='balance') k.balBest=Math.max(k.balBest,v('cnt')); { const vl=md==='dodge'?v('dodge'):v('val'); if(vl) k.mb[md+'_'+sec]=Math.max(k.mb[md+'_'+sec]||0,vl); }   /* ボールよけは よけた 回数で くらべる */
+      if(v('cnt')) k.mc[md]=(k.mc[md]||0)+v('cnt'); if(md==='balance') k.balBest=Math.max(k.balBest,v('cnt')); if(md==='num'&&v('tm')){ const q='num_'+v('df'); k.mb[q]=Math.min(k.mb[q]||1e9,v('tm')); }   /* すうじタッチは はやい ほうが 上 */
+      { const vl=md==='num'?0:md==='dodge'?v('dodge'):v('val'); if(vl) k.mb[md+'_'+sec]=Math.max(k.mb[md+'_'+sec]||0,vl); }   /* ボールよけは よけた 回数で くらべる */
       const D=k.dm[d]||(k.dm[d]={m:0,steps:0,n:0}); D.m+=m; D.steps+=v('steps'); D.n++; k.courses[r.course]=1;
       k.best=Math.max(k.best,m+v('coin')*10-v('hit')*20); k.bestBySec[sec]=Math.max(k.bestBySec[sec]||0,m);
       const q=W[w]||(W[w]={m:0,jump:0,squat:0,dodge:0,steps:0,set:{}}); ['m','jump','squat','dodge','steps'].forEach(n=>q[n]+=v(n)); q.set[d]=1; });
@@ -81,6 +82,7 @@ const STORE=(()=>{
   function board(d){ const td=today(), by={}; let total=0,runs=0,all=0;
     d.log.forEach(r=>{ const m=r.m||0; all+=m; if(dayOf(r.t)!==td) return; total+=m; runs++; const s=Math.max(0,m+(r.coin||0)*10-(r.hit||0)*20); if(!by[r.no]||s>by[r.no].score) by[r.no]={no:r.no,name:(d.players.find(p=>p.no===r.no)||{}).name||'',m,score:s}; });
     return {today:Object.values(by).sort((a,b)=>b.score-a.score).slice(0,10),total,runs,all}; }
+  function numTop(d,df){ const by={}; d.log.forEach(r=>{ if(r.mode==='num'&&r.tm&&r.df===df) by[r.no]=Math.min(by[r.no]||1e9,r.tm); }); return d.players.filter(p=>by[p.no]).map(p=>({no:p.no,name:p.name,tm:by[p.no]})).sort((a,b)=>a.tm-b.tm).slice(0,5); }
   const roster=d=>d.players.map(p=>({no:p.no,name:p.name}));
 
   /* ---------- 画面から よぶ もの ---------- */
@@ -93,14 +95,14 @@ const STORE=(()=>{
     saveRun(no,r){ const d=load(), p=player(d,no), k0=sum(d.log,p.no), b0=badges(k0,owned(p,k0).length), w0=rewards(k0), mode=String(r.mode||'normal');
       const sec=num(r.sec,300), m=Math.min(num(r.m,3000),sec*10+20), steps=num(r.steps,9999), perfect=Math.min(num(r.perfect,999),steps);
       const q={t:Date.now(),no:p.no,mode,course:r.course||'field',m,sec,steps,perfect,coin:num(r.coin,999),hit:num(r.hit,999),dodge:num(r.dodge,999),jump:num(r.jump,999),squat:num(r.squat,999),val:num(r.val,9999),cnt:num(r.cnt,999),
-        gates:mode==='circuit'?num(r.gates,30):0,poses:mode==='pose'?num(r.poses,60):0,fruits:mode==='fruit'?num(r.fruits,200):0,side:mode==='side'?num(r.side,80):0,caught:mode==='daruma'?num(r.caught,99):0,combo:num(r.combo,999),ghostWin:!!r.ghostWin&&mode==='ghost',bossWin:!!r.bossWin&&mode==='boss',ura:!!r.ura,king:!!r.king&&mode==='boss'};
+        gates:mode==='circuit'?num(r.gates,30):0,poses:mode==='pose'?num(r.poses,60):0,fruits:mode==='fruit'?num(r.fruits,200):0,side:mode==='side'?num(r.side,80):0,caught:mode==='daruma'?num(r.caught,99):0,combo:num(r.combo,999),ghostWin:!!r.ghostWin&&mode==='ghost',bossWin:!!r.bossWin&&mode==='boss',tm:mode==='num'?num(r.tm,99999):0,df:mode==='num'?num(r.df,6):0,ura:!!r.ura,king:!!r.king&&mode==='boss'};
       if(p.equip.pet) q.pet=p.equip.pet;
       const modeBonus=(mode==='rhythm'?Math.min(20,Math.floor(perfect/5)):0)+(q.ghostWin?10:0)+(q.bossWin?(q.king?50:20):0)+(q.ura&&m>=50?5:0)+Math.min(30,q.gates*5)+(mode==='daruma'&&m>=50&&!q.caught?5:0)+(mode==='side'?Math.min(10,Math.floor(q.side/5)):0);
       /* うんどうコイン：体を うごかした 回数 8回ごとに 1まい ＋ 強さの ボーナス。上限 60まい */
       const act=Math.min(num(r.act,999),300), exBonus=Math.min(60,Math.floor(act*sec/60/8)+(act>=80?5:act>=35?2:0));
       q.bonus=modeBonus+exBonus; d.log.push(q); save(d);
       const d1=load(), k1=sum(d1.log,p.no), score=Math.max(0,m+q.coin*10-q.hit*20);
-      return {score,best:k1.best,newBest:score>k0.best,earn:k1.earned-k0.earned,modeBonus,exBonus,dayBonus:(k1.days-k0.days)*DAY_BONUS,missionBonus:(k1.misN-k0.misN)*MISSION_BONUS,val:q.val,prevBest:k0.mb[mode+'_'+sec]||0,
+      return {score,best:k1.best,newBest:score>k0.best,earn:k1.earned-k0.earned,modeBonus,exBonus,dayBonus:(k1.days-k0.days)*DAY_BONUS,missionBonus:(k1.misN-k0.misN)*MISSION_BONUS,val:q.val,prevBest:k0.mb[mode+'_'+(mode==='num'?q.df:sec)]||0,numTop:mode==='num'?numTop(d1,q.df):null,
         board:board(d1),me:me(d1,p.no),newBadges:badges(k1,owned(p,k1).length).filter((b,i)=>b.got&&!b0[i].got),newItems:rewards(k1).filter(id=>!w0.includes(id)&&!p.items.includes(id)).concat(owned(p,k1).filter(id=>slotOf(id)==='skin'&&!owned(p,k0).includes(id))),growBonus:k1.g.bonus-k0.g.bonus,news:GROW.diff(k0.g,k1.g),capped:k1.capped}; },
     buyItem(no,id){ const d=load(), p=player(d,no); if(!(PRICE[id]>0)) throw new Error('その しなものは ないよ'); if(!inSeason(id)) throw new Error('いまは かえない しなものだよ（きかんげんてい）'); if(owned(p,sum(d.log,p.no)).includes(id)) throw new Error('もう もって いるよ');
       const left=sum(d.log,p.no).earned-p.spent; if(left<PRICE[id]) throw new Error('コインが たりないよ（あと '+(PRICE[id]-left)+'まい）');
