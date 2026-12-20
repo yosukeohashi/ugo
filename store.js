@@ -50,7 +50,7 @@ const STORE=(()=>{
       k.runs++; ['m','coin','jump','squat','dodge','steps','gates','poses','fruits'].forEach(n=>k[n]+=v(n));
       DE[d]=(DE[d]||0)+v('coin')+Math.floor(m/50)+v('bonus'); GROW.add(k.g,r,d); if(m>=100&&!v('hit')) k.nomiss++; if(r.ghostWin) k.ghostWin++; if(r.bossWin) k.bossWin++;
       k.rhythmMax=Math.max(k.rhythmMax,v('perfect')); k.sideMax=Math.max(k.sideMax,v('side')); if(md==='daruma'&&m>=50&&!v('caught')) k.darumaOK++; if(md==='pair') k.pair++;
-      if(v('cnt')) k.mc[md]=(k.mc[md]||0)+v('cnt'); if(md==='balance') k.balBest=Math.max(k.balBest,v('cnt')); if(v('val')) k.mb[md+'_'+sec]=Math.max(k.mb[md+'_'+sec]||0,v('val'));
+      if(v('cnt')) k.mc[md]=(k.mc[md]||0)+v('cnt'); if(md==='balance') k.balBest=Math.max(k.balBest,v('cnt')); { const vl=md==='dodge'?v('dodge'):v('val'); if(vl) k.mb[md+'_'+sec]=Math.max(k.mb[md+'_'+sec]||0,vl); }   /* ボールよけは よけた 回数で くらべる */
       const D=k.dm[d]||(k.dm[d]={m:0,steps:0,n:0}); D.m+=m; D.steps+=v('steps'); D.n++; k.courses[r.course]=1;
       k.best=Math.max(k.best,m+v('coin')*10-v('hit')*20); k.bestBySec[sec]=Math.max(k.bestBySec[sec]||0,m);
       const q=W[w]||(W[w]={m:0,jump:0,squat:0,dodge:0,steps:0,set:{}}); ['m','jump','squat','dodge','steps'].forEach(n=>q[n]+=v(n)); q.set[d]=1; });

@@ -46,8 +46,8 @@ const MODES={normal:['🏃 ふつう','よけて、とんで、しゃがんで �
  rhythm:['🎵 リズム','「ポン」の 音に 合わせて 足を 上げよう。ぴったり 5回ごとに ＋1まい（さいだい 20まい）。'],circuit:['💪 サーキット','おだいゲートで スクワット・ジャンプ・バンザイ！ クリアで ＋5まい。'],
  boss:['🐲 ボス','よけたり とんだり しゃがんだり すると ボスに ダメージ！ ボスの こうげき（ほのお・じひびき・ビーム）も かわそう。たおすと ＋20まい。']};
 Object.assign(MODES,{
- dodge:['⚽ ドッジ','どんどん とんでくる ボールを よけよう！ 走らなくても 前に すすむよ。'],
- daruma:['🎎 だるまさん','「だるまさんが…」の 間に 走って、「ころんだ！」で ピタッと 止まろう。うごくと 15m もどされる。'],
+ dodge:['⚽ ボールよけ','前から とんでくる ボールを、右か 左に うごいて よけよう！ 走らなくて いいよ。 2回 よけると ＋1まい。'],
+ daruma:['🎎 だるまさん','「だ・る・ま・さ・ん・が…」と 1文字ずつ 出て いる 間に 走って、「ころんだ」で 止まろう。ゆっくり 止まれば だいじょうぶ。止まれたら ＋1まい、足ぶみを つづけると 少し もどされる。'],
  pose:['🧘 まねっこ','出てきた ポーズを まねして、2びょう がまん！ 1こで ＋2まい。'],
  fruit:['🍎 フルーツ','手で フルーツに タッチして とろう！ 金の 星は ＋3まい。'],
  side:['↔️ はんぷく横とび','20びょうで 線を いくつ こえられるかな？ 5回ごとに ＋1まい。']});
@@ -470,6 +470,13 @@ function input(){ const t=performance.now();
     return {run:both?Math.pow(clamp(cad/FULL_CADENCE,0,1),0.7):0,lane:0,jump:both&&t<a[0].jumpUntil&&t<a[1].jumpUntil,squat:both&&a[0].squat&&a[1].squat,pair:both}; }
   if(ST.ctrl==='cam') return {run:Math.pow(clamp(cadence()/FULL_CADENCE,0,1),0.7),lane:M.lane,jump:t<M.jumpUntil,squat:M.squat};
   return {run:0.85,lane:KB.lane,jump:t<KB.jumpUntil,squat:KB.squat}; }
+/* ⚽ ボールよけ：自分は その場に 立ち、前から ボールが とんでくる。よけるのは 左右だけ。
+   BALLD＝投げる 子までの きょり(m)、len＝とどくまでの 時間、gap＝つぎまでの 時間（びょう）、two＝2つ 同時の わりあい。だんだん 速く なる */
+const BALLD=21, BALLS={easy:{len:3,gap:2.5,two:0},normal:{len:2.5,gap:1.9,two:.2},hard:{len:1.9,gap:1.45,two:.4}}, WINDUP=.6;
+function ballStep(dt,I){ const B=BALLS[G.diff]||BALLS.normal, r=ramp(); G.bc=(G.bc||0)+dt;
+  if(G.bc>=(G.bn||.3)&&G.time>B.len+WINDUP){ const me=Math.round(G.px), a=Math.random()<.75?me:pick([-1,0,1]), lanes=[a]; if(r>.25&&Math.random()<B.two) lanes.push(pick([-1,0,1].filter(l=>l!==a)));
+    G.objs.push({t:'rock',ball:1,lanes,at:G.bc+WINDUP,len:B.len*(1-.25*r),z:G.dist+PR+BALLD}); G.bn=G.bc+B.gap*(1-.3*r); }
+  G.objs.forEach(o=>{ if(o.ball){ o.u=(G.bc-o.at)/o.len; o.z=G.dist+PR+BALLD*(1-Math.max(0,o.u)); } }); }
 function spawn(z){ const d=DIFFS[G.diff||ST.diff], r=Math.random();
   if(G.mode==='pair'){ G.objs.push(Math.random()<.5?{t:'hurdle',z}:{t:'bar',z}); coinLine(z+5,0,3); G.next=z+d.gap*1.5+4; return; }
   if(G.mode==='limbo'){ G.objs.push({t:'bar',z,hi:Math.random()<.5}); G.next=z+d.gap*(0.9+Math.random()*.4); return; }
@@ -481,7 +488,7 @@ function spawn(z){ const d=DIFFS[G.diff||ST.diff], r=Math.random();
   else if(r<d.pRock+d.pHurdle){ G.objs.push({t:'hurdle',z}); if(Math.random()<.4) coinLine(z,[-1,0,1][Math.floor(Math.random()*3)],1,1.4); }
   else G.objs.push({t:'bar',z});
   if(Math.random()<.45) coinLine(z+d.gap*.5,[-1,0,1][Math.floor(Math.random()*3)],4);
-  G.next=z+d.gap*(0.8+Math.random()*0.5)*(G.mode==='boss'?0.8:G.mode==='dodge'?0.55:1); }
+  G.next=z+d.gap*(0.8+Math.random()*0.5)*(G.mode==='boss'?0.8:1); }
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 function coinLine(z,lane,n,h){ for(let i=0;i<n;i++) G.objs.push({t:'coin',z:z+i*1.8,lane,h:h||0}); }
 let raf=0,last=0;
@@ -509,7 +516,8 @@ function step(dt){ const I=input(), d=DIFFS[G.diff||ST.diff];
   G.prevSq=M.squat; G.prevJumps=M.jumps||0;
   if(go_) modeStep(dt,I);
   if(go_&&G.uraK==='gyaku') G.objs.forEach(o=>{ if(!o.done&&o.t!=='gate') o.z-=dt*.4*G.speed; });   /* ぎゃくそう：ものが むかって くる */
-  const runV=AUTO[G.mode]?0.6:(G.mode==='daruma'&&G.dar.st==='stop')?0:I.run;
+  if(go_&&G.mode==='dodge') ballStep(dt,I);
+  const runV=G.mode==='dodge'?0:AUTO[G.mode]?0.6:(G.mode==='daruma'&&G.dar.st==='stop')?0:I.run;
   const target=go_&&!G.gate&&!STATIC[G.mode]?runV*d.vmax*(G.uraK?1.08:1)*(G.inv>0?0.45:1):0; G.speed+=(target-G.speed)*Math.min(1,dt*(target>G.speed?2.2:3.5));
   if(G.gate){ G.speed=0; G.dist=Math.min(G.dist,G.gate.z-PR-2.2); }
   if(TOSS[G.mode]) G.speed=G.th.v; else G.dist+=G.speed*dt;
@@ -517,18 +525,18 @@ function step(dt){ const I=input(), d=DIFFS[G.diff||ST.diff];
   if(TOSS[G.mode]) tossStep(dt); else G.px+=(I.lane-G.px)*Math.min(1,dt*12);
   G.jy+=((I.jump?1:0)-G.jy)*Math.min(1,dt*14); G.sq+=((I.squat?1:0)-G.sq)*Math.min(1,dt*14);
   if(G.inv>0) G.inv-=dt; if(G.fever>0) G.fever-=dt; if(G.flash>0) G.flash-=dt; if(G.msgT>0) G.msgT-=dt;
-  while(G.next<G.dist+VIEW){ if(STATIC[G.mode]||G.mode==='daruma'){ G.next+=10; continue; } const z0=G.next; spawn(z0); if(RAMPROAD[G.mode]) G.next=z0+(G.next-z0)*(1-0.3*ramp()); }
+  while(G.next<G.dist+VIEW){ if(STATIC[G.mode]||G.mode==='daruma'||G.mode==='dodge'){ G.next+=10; continue; } const z0=G.next; spawn(z0); if(RAMPROAD[G.mode]) G.next=z0+(G.next-z0)*(1-0.3*ramp()); }
   while(G.nextDeco<G.dist+VIEW){ const dl=THEME().deco; G.deco.push({z:G.nextDeco,side:Math.random()<.5?-1:1,e:dl[Math.floor(Math.random()*dl.length)]}); G.nextDeco+=3+Math.random()*4; }
   const lane=Math.round(G.px);
   G.objs.forEach(o=>{ if(o.done||o.t==='gate') return; const rel=o.z-G.dist; if(rel>PR) return; o.done=true;
     if(o.t==='coin'){ const near=G.pst>1&&!o.h&&Math.abs(o.lane-lane)===1&&performance.now()-G.magT>1800; if(near) G.magT=performance.now(); if(near||o.lane===lane&&(!o.h||I.jump)){ G.coins++; o.got=true; SE.coin(); } return; }
     if(o.t==='quiz'){ o.res=lane+1===o.ok; if(o.res){ G.cnt++; G.coins+=3; say('正かい！ ＋3','#FFE08A'); SE.go(); } else { G.hits++; G.flash=.35; G.speed*=.4; SE.hit(); say('答えは '+o.ans[o.ok]+' だよ','#fecaca'); } return; }
     let hit=false;
-    if(o.t==='rock'){ hit=o.lanes.includes(lane); if(!hit){ G.dodge++; bossDmg(); } }
+    if(o.t==='rock'){ hit=o.lanes.includes(lane)&&(!o.ball||o.lanes.includes(I.lane)); if(!hit){ G.dodge++; bossDmg(); if(o.ball){ if(G.dodge%2===0) G.coins++; say('よけた！','#FFE08A'); SE.ok(); } } }
     else if(o.t==='hurdle'){ hit=!I.jump; if(!hit){ G.jumpOK++; say('ナイスジャンプ！','#FFE08A'); SE.jump(); bossDmg(); } }
     else if(o.t==='bar'){ hit=o.hi?!(I.squat||(M.shDown||0)>0.13):!I.squat; if(!hit){ G.squatOK++; if(G.mode==='limbo'){ G.cnt++; G.coins++; } say(o.hi?'ナイス くぐり！':'ナイス しゃがみ！','#FFE08A'); SE.ok(); bossDmg(); } }
     if(hit){ if(G.inv>0){ return; } if(G.pst>2&&!G.guard){ G.guard=true; G.inv=1; o.hitT=1; SE.ok(); say('あいぼうが まもって くれた！','#a7f3d0'); return; } G.hits++; G.inv=1.0; G.flash=.35; G.speed*=.3; o.hitT=1; SE.hit();
-      say(o.t==='rock'?'よこに よけよう！':o.t==='hurdle'?'ジャンプ！':o.hi?'少し かがもう！':'しっかり しゃがもう！','#fecaca'); } });
+      say(o.ball?'あたった！ つぎは 横へ！':o.t==='rock'?'よこに よけよう！':o.t==='hurdle'?'ジャンプ！':o.hi?'少し かがもう！':'しっかり しゃがもう！','#fecaca'); } });
   G.objs=G.objs.filter(o=>o.z-G.dist>-4); G.deco=G.deco.filter(o=>o.z-G.dist>-4);
   if(go_) comboStep();
   if(ST.ctrl==='cam'&&go_&&I.run<0.15&&G.speed<0.6&&G.msgT<=0&&!STATIC[G.mode]&&!AUTO[G.mode]&&!(G.mode==='daruma'&&G.dar.st==='stop')) say('その場で 走ろう！🏃','#fff');
@@ -650,11 +658,7 @@ function modeStep(dt,I){ const t=performance.now(); modeStep2(dt,I,t);
     const H=hands(); G.fr.forEach(f=>{ if(f.got) return; if(H.some(h=>Math.hypot((h.x-f.x)*1.33,h.y-f.y)<0.075)){ f.got=t; G.fruits++; G.coins+=f.pts; SE.coin(); } });
     G.fr=G.fr.filter(f=>f.got?t-f.got<400:t-f.t0<3800); }
   if(G.mode==='side'){ if(M.lane!==G.prevLane){ G.side++; G.prevLane=M.lane; SE.step(); if(G.side%5===0) G.coins++; } }
-  if(G.mode==='daruma'){ const D=G.dar;
-    if(!D.until){ D.st='go'; D.until=t+2500+Math.random()*2500; }
-    if(D.st==='go'&&t>D.until){ D.st='stop'; D.since=t; D.until=t+2000+Math.random()*1500; D.lane=M.lane; D.j=M.jumps||0; SE.hit(); }
-    else if(D.st==='stop'){ if(t-D.since>500&&(cadence()>0.9||M.lane!==D.lane||(M.jumps||0)>D.j)){ G.caught++; G.dist=Math.max(0,G.dist-15); G.flash=.4; say('うごいた！ 15m もどる','#fecaca'); D.st='go'; D.until=t+2500+Math.random()*2500; }
-      else if(t>D.until){ D.st='go'; D.until=t+2000+Math.random()*3000; SE.ok(); } } }
+  if(G.mode==='daruma') darumaStep(t);
 }
 /* まん中の 大きな わく（カメラの すがた） */
 function stageBox(W,H){ const h=H*.8, w=Math.min(W*.7,h*4/3); return {x:(W-w)/2,y:H*.14,w,h:w*3/4}; }
@@ -721,10 +725,30 @@ function drawStatic2(g,W,H,B,t,L3){ const m=G.mode, sx=x=>B.x+x*B.w, sy=y=>B.y+y
       [-0.7,0.7].forEach(k=>{ const lx=sx(base.cx+k*base.sw); g.setLineDash([6,8]); g.strokeStyle='rgba(255,255,255,.7)'; g.lineWidth=2; g.beginPath(); g.moveTo(lx,B.y+B.h*.25); g.lineTo(lx,B.y+B.h); g.stroke(); g.setLineDash([]); });
       g.font=`${B.h*.035}px sans-serif`; g.textAlign='center'; g.fillStyle='#fff'; g.fillText('この 線を こえると 左・右',sx(base.cx),B.y+B.h*.3); } }
 }
-function drawDaruma(g,W,H){ const D=G.dar, stop=D.st==='stop';
-  g.fillStyle=stop?'rgba(239,68,68,.92)':'rgba(255,255,255,.9)'; rr(g,W*.28,H*.2,W*.44,H*.13,20); g.fill();
-  g.font=`${Math.min(H*.1,W*.07)}px serif`; g.textAlign='center'; g.fillStyle='#000'; emo(g,'@gm_daruma',W*.33,H*.295,Math.min(H*.1,W*.07));
-  g.font=`bold ${Math.min(H*.06,W*.034)}px "Kaisei Decol", serif`; g.fillStyle=stop?'#fff':'#085041'; g.fillText(stop?'ころんだ！ 止まれ！':'だるまさんが…',W*.55,H*.29); }
+/* 🎎 だるまさん：「だ・る・ま・さ・ん・が…こ・ろ・ん・だ」を 1文字ずつ 出す。beat＝1文字の 長さ(ms)、vr＝回ごとの はやさの ちがい。
+   さいごの「だ」から grace の 間は 数えない。その あとも 足ぶみが need歩 つづいた ときだけ「うごいた」。体の ゆれ・左右の ずれは 見のがす。back＝もどる きょり(m) */
+const DAR={easy:{beat:680,vr:.06,grace:1800,need:4,back:3},normal:{beat:560,vr:.14,grace:1500,need:3,back:5},hard:{beat:420,vr:.28,grace:1000,need:2,back:10}};
+const DCH=[...'だるまさんがころんだ'], DAT=[0,1,2,3,4,5,6.8,7.8,8.8,9.8], DTONE=[440,440,440,392,440,440,523,523,587,659];   /* 「が」の あとは ひと呼吸 */
+function darumaStep(t){ const D=G.dar, K=DAR[G.diff]||DAR.normal, steps=()=>M.stepCount+2*(M.jumps||0), go=()=>{ D.st='go'; D.since=t+350; D.beat=K.beat*(1+(Math.random()*2-1)*K.vr); D.n=0; D.until=D.since+DAT[9]*D.beat; };
+  if(!D.until) go();
+  if(D.st==='go'){ while(D.n<9&&t>=D.since+DAT[D.n]*D.beat){ beep([[DTONE[D.n],.1,'triangle']],.09); D.n++; D.nt=t; }
+    if(t>=D.until){ D.st='stop'; D.n=10; D.nt=t; D.since=t; D.s0=null; D.sh=0; D.ng=0; D.until=t+K.grace+1600+Math.random()*500; beep([[DTONE[9],.22,'triangle']],.12); } return; }
+  if(t-D.since<K.grace) return;
+  if(D.ng){ if(t>D.until) go(); return; }   /* 見つかっても、止まる 時間は みんなと 同じ（走りつづけた ほうが とくに ならない ように） */
+  if(D.s0==null) D.s0=steps(); const n=steps()-D.s0;
+  if(n>=K.need){ G.caught++; G.dist=Math.max(0,G.dist-K.back); G.flash=.25; say('うごいた！ '+K.back+'m もどる','#fecaca'); SE.hit(); D.ng=1; D.until=Math.max(D.until,t+900); }
+  else if(t>D.until){ D.ok=(D.ok||0)+1; G.coins++; say('ピタッ！ ＋1','#FFE08A'); SE.ok(); go(); }
+  else if(n>D.sh){ D.sh=n; if(n>=K.need-1) say('ゆれてるよ… 足を 止めて！','#fde68a'); } }
+/* 10文字の ますに 1つずつ 入って いく。「ころんだ」は 黄色→赤で、止まる ときが 先に 見える */
+function drawDaruma(g,W,H){ const D=G.dar, t=performance.now(), K=DAR[G.diff]||DAR.normal, stop=D.st==='stop', wait=stop&&t-D.since<K.grace, near=!stop&&D.n>6, lf=stop?clamp((D.until-t)/(D.until-D.since),0,1):0;
+  const tx=stop?D.ng?'見つかった！':wait?'ゆっくり 止まろう':'そのまま… ピタッ！':near?'そろそろ 止まるよ':'今の うちに 走ろう！';
+  const tall=W<H, pw=Math.min(W*(tall?.94:.56),H*.88), px=(W-pw)/2, pad=pw*.025, gp=pw*.008, cw=(pw-pad*2-gp*9)/10, ch=cw*1.12, sb=cw*.66, ph=pad*2+ch+sb, py=H*(tall?.2:.155);
+  g.fillStyle=stop?'rgba(220,38,38,.92)':near?'rgba(250,204,21,.95)':'rgba(255,255,255,.9)'; rr(g,px,py,pw,ph,18); g.fill(); g.textAlign='center';
+  for(let i=0;i<10;i++){ const on=i<D.n, x=px+pad+i*(cw+gp), y=py+pad, kb=i>5, pop=on&&i===D.n-1?Math.max(0,1-(t-D.nt)/260):0, s=1+pop*.35;
+    g.fillStyle=on?kb?(i===9?'#b91c1c':'#f97316'):'#0f766e':stop?'rgba(255,255,255,.3)':kb?'rgba(249,115,22,.22)':'rgba(15,118,110,.14)'; const w2=cw*s, h2=ch*s; rr(g,x+cw/2-w2/2,y+ch/2-h2/2,w2,h2,cw*.2); g.fill();
+    g.font=`bold ${cw*.7*s}px "Kaisei Decol", serif`; g.fillStyle=on?'#fff':kb?'rgba(154,52,18,.5)':'rgba(8,80,65,.35)'; g.fillText(DCH[i],x+cw/2,y+ch/2+cw*.25*s); }
+  const ty=py+pad+ch+sb*.82; g.font=`bold ${cw*.5}px "Klee One", sans-serif`; g.fillStyle=stop?'#fff':near?'#7c2d12':'#085041'; g.fillText(tx,px+pw/2,ty,pw*.9);
+  if(stop&&!D.ng){ const bh=pad*.5, by=py+ph-bh*1.2, bw=pw-pad*2; g.fillStyle='rgba(255,255,255,.35)'; rr(g,px+pad,by,bw,bh,bh/2); g.fill(); g.fillStyle='#fff'; rr(g,px+pad,by,Math.max(bh,bw*lf),bh,bh/2); g.fill(); } }
 function bossDmg(){ if(G.mode!=='boss'||G.bossWin) return; G.bossHp=Math.max(0,G.bossHp-(G.fever>0?2:1)); G.bossHit=0.4;
   if(!G.bossHp){ G.bossWin=true; say('ボスを たおした！ ⚔️','#FFE08A'); SE.go(); } }
 function banzai(){ const L=M.lm; if(!L) return false; const n=L[0], a=L[15], b=L[16]; if(!n||!a||!b||a.visibility<.4||b.visibility<.4) return false; return a.y<n.y-0.03&&b.y<n.y-0.03; }
@@ -790,7 +814,7 @@ function drawObj(g,o,rel,W,H){ const {p,y}=proj(rel,W,H), s=W*0.11*p; g.globalAl
     g.fillStyle='rgba(124,58,237,.9)'; rr(g,x1,top,x2-x1,s*.55,s*.12); g.fill(); g.fillStyle='#fff'; g.font=`${s*.32}px "Klee One", sans-serif`; g.textAlign='center'; g.fillText(o.task.e+' '+o.task.jp,(x1+x2)/2,top+s*.38);
     g.fillStyle='rgba(167,139,250,.25)'; g.fillRect(x1+s*.12,top+s*.55,x2-x1-s*.24,s*1.65); return; }
   if(o.t==='coin'){ const x=laneX(o.lane,p,W); g.font=`${s*.55}px serif`; g.textAlign='center'; emo(g,/melon|takoyaki|cookie|dango/.test(EQ().coin)?'@'+EQ().coin:(IT[EQ().coin]||[0,'🪙'])[1],x,y-s*(.25+(o.h?o.h*.6:0))-Math.sin((G.dist+o.z)*2)*s*.05,s*.55); return; }
-  if(o.t==='rock'){ o.lanes.forEach(l=>{ const x=laneX(l,p,W); g.fillStyle='rgba(0,0,0,.18)'; g.beginPath(); g.ellipse(x,y,s*.45,s*.12,0,0,7); g.fill(); g.fillStyle='#000'; g.font=`${s*.95}px serif`; g.textAlign='center'; g.fillText(G.mode==='dodge'?'⚽':THEME().rock,x,y); }); return; }
+  if(o.t==='rock'){ o.lanes.forEach(l=>{ const x=laneX(l,p,W); g.fillStyle='rgba(0,0,0,.18)'; g.beginPath(); g.ellipse(x,y,s*.45,s*.12,0,0,7); g.fill(); g.fillStyle='#000'; g.font=`${s*.95}px serif`; g.textAlign='center'; if(o.ball&&o.u<0) return; if(o.ball){ const q=proj(PR,W,H); g.fillStyle='rgba(239,68,68,.25)'; g.beginPath(); g.moveTo(laneX(l-.47,p,W),y); g.lineTo(laneX(l+.47,p,W),y); g.lineTo(laneX(l+.47,q.p,W),q.y); g.lineTo(laneX(l-.47,q.p,W),q.y); g.fill(); g.fillStyle='#000'; } g.fillText(o.ball?'⚽':THEME().rock,x,y-(o.ball?s*.35+Math.sin(Math.PI*clamp(o.u,0,1))*s*.5:0)); }); return; }
   if(o.t==='hurdle'){ const x1=laneX(-1.5,p,W), x2=laneX(1.5,p,W), h=s*.45, HD=THEME().hd; g.fillStyle=HD[0]; g.fillRect(x1,y-h,x2-x1,h*.45);
     g.save(); g.beginPath(); g.rect(x1,y-h,x2-x1,h*.45); g.clip(); g.fillStyle=HD[1]; for(let x=x1-h;x<x2;x+=h*.9){ g.beginPath(); g.moveTo(x,y-h); g.lineTo(x+h*.45,y-h); g.lineTo(x+h*.9,y-h*.55); g.lineTo(x+h*.45,y-h*.55); g.fill(); } g.restore();
     g.fillStyle='#374151'; g.fillRect(x1,y-h,s*.06,h); g.fillRect(x2-s*.06,y-h,s*.06,h); return; }
@@ -954,7 +978,7 @@ function rr(g,x,y,w,h,r){ g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,
 function hud(g,W,H){ if(!G.on&&!G.done) return; const f=Math.max(16,W/45);
   g.textAlign='left'; g.font=`${f*1.3}px Fredoka, sans-serif`;
   const box=(x,txt,c)=>{ g.fillStyle='rgba(0,0,0,.45)'; const w=g.measureText(txt).width+f*1.2; rr(g,x,f*.6,w,f*2,f*.6); g.fill(); g.fillStyle=c||'#fff'; g.fillText(txt,x+f*.6,f*2.05); return x+w+f*.5; };
-  let x=f*.6; x=box(x,`⏱ ${Math.ceil(G.time)}`,G.time<=10?'#fca5a5':'#fff'); if(!TOSS[G.mode]) x=box(x,`🏁 ${Math.floor(G.dist)}m`); { const cx0=x; x=box(x,`　 ${G.coins}`,'#FFE08A'); emo(g,'🪙',cx0+f*1.35,f*2.05,f*1.15); g.textAlign='left'; g.font=`${f*1.3}px Fredoka, sans-serif`; } if(G.hits) box(x,`💥 ${G.hits}`,'#fecaca');
+  let x=f*.6; x=box(x,`⏱ ${Math.ceil(G.time)}`,G.time<=10?'#fca5a5':'#fff'); if(!TOSS[G.mode]&&G.mode!=='dodge') x=box(x,`🏁 ${Math.floor(G.dist)}m`); { const cx0=x; x=box(x,`　 ${G.coins}`,'#FFE08A'); emo(g,'🪙',cx0+f*1.35,f*2.05,f*1.15); g.textAlign='left'; g.font=`${f*1.3}px Fredoka, sans-serif`; } if(G.hits) box(x,`💥 ${G.hits}`,'#fecaca');
   /* 走りメーター */
   const I=input(), mw=W*.22, mx=f*.6, my=f*3.2; if(!STATIC[G.mode]&&G.mode!=='dodge'){ g.fillStyle='rgba(0,0,0,.45)'; rr(g,mx,my,mw+f*1.6,f*1.5,f*.5); g.fill();
   g.fillStyle='#fff'; g.font=`${f*.9}px "Klee One", sans-serif`; g.fillText('🏃',mx+f*.3,my+f*1.1); g.fillStyle='rgba(255,255,255,.25)'; rr(g,mx+f*1.4,my+f*.4,mw,f*.7,f*.35); g.fill();
@@ -967,7 +991,7 @@ function hud(g,W,H){ if(!G.on&&!G.done) return; const f=Math.max(16,W/45);
     g.fillText(SHOEP[EQ().shoe]||'👣',px+(s.side?1:-1)*W*.07,pp.y-H*.02-a*H*.08); }); g.globalAlpha=1; g.textAlign='left';
   /* モードの 表示（右下） */
   if(G.cd<=0){ let mt=''; if(G.mode==='ghost'&&G.ghostM){ const gd=G.ghostM*Math.max(0,ST.dur-G.time)/ST.dur, df=Math.round(G.dist-gd); mt=`👻 ${G.ghostName||''} ${df>=0?'より '+df+'m 前！':'まで あと '+(-df)+'m'}`; }
-    else if(G.mode==='pose') mt=`🧘 ポーズ ${G.poses}こ`; else if(G.mode==='fruit') mt=`🍎 ${G.fruits}こ`; else if(G.mode==='side') mt=`↔️ ${G.side}回`; else if(G.mode==='daruma') mt=`🎎 見つかった ${G.caught}回`;
+    else if(G.mode==='pose') mt=`🧘 ポーズ ${G.poses}こ`; else if(G.mode==='fruit') mt=`🍎 ${G.fruits}こ`; else if(G.mode==='side') mt=`↔️ ${G.side}回`; else if(G.mode==='daruma') mt=`🎎 ピタッ ${G.dar.ok||0}回`+(G.caught?`　✕ ${G.caught}回`:''); else if(G.mode==='dodge') mt=`⚽ ${G.dodge}回 よけた`;
     else if(G.mode==='ninja') mt=`🥷 ${G.cnt}こ せいこう`; else if(G.mode==='nawa') mt=`🪢 ${G.pz.nw.n}人で ${G.cnt}回`; else if(G.mode==='keeper') mt=`🧤 ${G.cnt}こ 止めた`; else if(G.mode==='dance') mt=`💃 ${G.cnt}こ まね できた`;
     else if(G.mode==='target') mt=`🎯 ${G.cnt}点（${G.th.hit}こ 当たり）`; else if(G.mode==='far') mt=`☄️ さいこう ${G.th.best}m`; else if(G.mode==='dojo') mt=`🥋 ○ ${G.cnt}こ　ゴールド ${G.th.gold}回`;
     else if(G.mode==='warmup') mt=`🤸 ${G.cnt} / ${WU.length}`; else if(G.mode==='pair') mt='👫 ペア';
@@ -984,7 +1008,7 @@ function hud(g,W,H){ if(!G.on&&!G.done) return; const f=Math.max(16,W/45);
   if(G.on&&G.fever>0){ const a=G.fever/8, hue=Math.floor(performance.now()/6)%360, gw=Math.max(W,H)*.05; g.save(); g.lineWidth=gw; g.strokeStyle=`hsla(${hue},95%,62%,.55)`; g.strokeRect(0,0,W,H); g.lineWidth=gw*.4; g.strokeStyle=`hsla(${(hue+70)%360},95%,70%,.8)`; g.strokeRect(0,0,W,H); g.restore();
     const fw=W*.34, fx=W/2-fw/2, fy=H*.885; g.textAlign='center'; g.font=`bold ${f*1.5}px Fredoka, "Klee One", sans-serif`; g.lineWidth=f*.3; g.strokeStyle='rgba(30,10,60,.85)'; const tx='FEVER!　コイン 2ばい'; g.strokeText(tx,W/2,fy); g.fillStyle=`hsl(${hue},95%,75%)`; g.fillText(tx,W/2,fy); g.fillStyle='rgba(0,0,0,.45)'; rr(g,fx,fy+f*.5,fw,f*.6,f*.3); g.fill(); g.fillStyle=`hsl(${hue},95%,62%)`; rr(g,fx,fy+f*.5,Math.max(f*.6,fw*a),f*.6,f*.3); g.fill(); g.textAlign='left'; }
   /* すわって あそぶ：動かし方の めやす */
-  if(ST.sit&&G.on&&!STATIC[G.mode]){ g.font=`${f*.85}px "Klee One", sans-serif`; g.textAlign='left'; const tx='💺 走る＝うでを ふる　とぶ＝手を 上　しゃがむ＝かがむ　よける＝かたむく', sw2=Math.min(g.measureText(tx).width,W-f*2.4), hy=H-f*2-70*W/$('cv').clientWidth; g.fillStyle='rgba(0,0,0,.45)'; rr(g,f*.6,hy,sw2+f,f*1.5,f*.5); g.fill(); g.fillStyle='#fff'; g.fillText(tx,f*1.1,hy+f*1.05,sw2); }
+  if(ST.sit&&G.on&&!STATIC[G.mode]){ g.font=`${f*.85}px "Klee One", sans-serif`; g.textAlign='left'; const tx=G.mode==='dodge'?'💺 よける＝体を 左右に かたむける':G.mode==='daruma'?'💺 走る＝うでを ふる　止まる＝うでを 止める':'💺 走る＝うでを ふる　とぶ＝手を 上　しゃがむ＝かがむ　よける＝かたむく', sw2=Math.min(g.measureText(tx).width,W-f*2.4), hy=H-f*2-70*W/$('cv').clientWidth; g.fillStyle='rgba(0,0,0,.45)'; rr(g,f*.6,hy,sw2+f,f*1.5,f*.5); g.fill(); g.fillStyle='#fff'; g.fillText(tx,f*1.1,hy+f*1.05,sw2); }
   /* カウントダウン・メッセージ */
   g.textAlign='center';
   const kk=G.cd>0&&!STATIC[G.mode]&&!ST.lite?kumi():null, cx=kk?Math.min(W*.5+H*.36,W-H*.09):W/2;   /* おそろいの きめポーズを 文字で かくさない */
@@ -992,12 +1016,12 @@ function hud(g,W,H){ if(!G.on&&!G.done) return; const f=Math.max(16,W/45);
   if(G.cd>0){ g.font=`${H*(G.cd>3.2?.16:.25)}px Fredoka, sans-serif`; g.fillStyle='#fff'; g.strokeStyle='#085041'; g.lineWidth=H*.015; const t=String(Math.ceil(G.cd)); g.strokeText(t,cx,H*.5); g.fillText(t,cx,H*.5);
     g.font=`${f*1.4}px "Klee One", sans-serif`; const sub=sitT(({ninja:'しゅぎょうの じゅんび！',nawa:'👫 みんなで よこに ならぼう！',keeper:'ゴールを まもる じゅんび！',dance:'おどる じゅんび！',target:'投げる じゅんび！ 手には 何も 持たないでね',far:'思いきり 投げる じゅんび！',dojo:'お手本を よく 見よう！',pose:'ポーズの じゅんび！',fruit:'手を うごかす じゅんび！',side:'まん中の 線に 立とう！',daruma:'だるまさんが ころんだ！',dodge:'よける じゅんび！',punch:'的を タッチする じゅんび！',climb:'手と ひざを 上げる じゅんび！',rope:'ジャンプの じゅんび！',row:'りょう手を 上げる じゅんび！',balance:'かた足で 立つ じゅんび！',limbo:'くぐる じゅんび！',calc:'答えの 道へ よけよう！',reverse:'はんたいに うごくよ！',flag:'りょう手を 下げて まとう！',practice:'いろいろ うごいて みよう！',warmup:'お手本の とおりに うごこう！',pair:'👫 2人で いっしょに 走ろう！'})[G.mode]||'その場で 走る じゅんび！');
     g.strokeText(sub,W/2,H*(kk?.9:.62)); g.fillText(sub,W/2,H*(kk?.9:.62)); }
-  else if(G.msgT>0){ g.font=`${f*2.2}px "Kaisei Decol", "Klee One", serif`; g.lineWidth=f*.35; g.strokeStyle='rgba(8,80,65,.9)'; { const my=H*(TOSS[G.mode]?(W<H?.335:.26):STATIC[G.mode]?.78:G.mode==='calc'?.4:.3); g.strokeText(G.msg,W/2,my); g.fillStyle=G.msgCol; g.fillText(G.msg,W/2,my); } }
+  else if(G.msgT>0){ g.font=`${f*2.2}px "Kaisei Decol", "Klee One", serif`; g.lineWidth=f*.35; g.strokeStyle='rgba(8,80,65,.9)'; { const my=H*(TOSS[G.mode]?(W<H?.335:.26):STATIC[G.mode]?.78:G.mode==='calc'||G.mode==='daruma'?.4:.3); g.strokeText(G.msg,W/2,my); g.fillStyle=G.msgCol; g.fillText(G.msg,W/2,my); } }
   if(G.lost){ g.fillStyle='rgba(15,23,42,.78)'; g.fillRect(0,0,W,H); g.textAlign='center'; g.fillStyle='#fff'; g.font=`bold ${H*.09}px "Kaisei Decol", "Klee One", serif`; g.fillText('📷 カメラに もどって きてね',W/2,H*.45);
     g.font=`${H*.045}px "Klee One", sans-serif`; g.fillText('体が うつると、つづきから はじまるよ（時間は 止まって いるよ）',W/2,H*.56); g.textAlign='left'; }
 }
 function pipDraw(){ const I=input(); drawBones($('pipCv'),M.lm,I.jump?'#facc15':I.squat?'#60a5fa':'#4ade80');
-  if(base&&base.legs&&M.lm&&M.hipY!=null&&!TOSS[G.mode]){ const cv=$('pipCv'), g=cv.getContext('2d'), W=cv.width, H=cv.height, T=base.torso;
+  if(base&&base.legs&&M.lm&&M.hipY!=null&&!TOSS[G.mode]&&G.mode!=="dodge"){ const cv=$('pipCv'), g=cv.getContext('2d'), W=cv.width, H=cv.height, T=base.torso;
     const ly=(M.hipY+(base.kneeD[0]+base.kneeD[1])/2-LIFT_UP*T)*H, up=M.leg[0].up||M.leg[1].up;
     g.setLineDash(up?[]:[8,6]); g.strokeStyle=up?'#4ade80':'#facc15'; g.lineWidth=up?6:3; g.beginPath(); g.moveTo(0,ly); g.lineTo(W,ly); g.stroke(); g.setLineDash([]);
     g.font=`bold ${Math.max(11,W/16)}px sans-serif`; g.fillStyle=up?'#4ade80':'#facc15'; g.textAlign='left'; g.fillText(up?'👣 OK!':'ひざを ここまで',6,ly-6); }
@@ -1031,15 +1055,15 @@ function modeLine(res){ if(PLUS[G.mode]) return plusLine(); if(G.mode==='ghost')
   if(G.mode==='calc') return big(`🔢 計算 <b>${C}問</b> 正かい！`); if(G.mode==='reverse') return big(`🚦 はんたいゲーム <b>${C}回</b> 正かい！`); if(G.mode==='flag') return big(`🎌 はたあげ <b>${C}回</b> 正かい！`);
   if(G.mode==='pose') return `<p style="font-size:20px">🧘 まねっこポーズ ${G.poses}こ できた！</p>`; if(G.mode==='fruit') return `<p style="font-size:20px">🍎 フルーツ ${G.fruits}こ ゲット！</p>`;
   if(G.mode==='side') return `<p style="font-size:24px">↔️ はんぷく横とび <b>${G.side}回</b>（20びょう）</p>`;
-  if(G.mode==='daruma') return `<p style="font-size:20px">🎎 ${G.caught?'見つかった：'+G.caught+'回':'1回も 見つからなかった！ すごい！'}${!G.caught&&res.m>=50?' ＋5まい':''}</p>`; return ''; }
+  if(G.mode==='daruma') return `<p style="font-size:20px">🎎 ${G.caught?'見つかった：'+G.caught+'回':'1回も 見つからなかった！ すごい！'}　ピタッ ${G.dar.ok||0}回${!G.caught&&res.m>=50?' ＋5まい':''}</p>`; return ''; }
 async function endGame(){ G.on=false; G.done=true; SE.end();
   const res={m:TOSS[G.mode]?0:Math.floor(G.dist),coin:G.coins,dodge:G.dodge,jump:G.jumpOK,squat:G.squatOK,hit:G.hits,steps:Math.max(0,M.stepCount-G.stepStart),sec:G.dur,diff:G.diff,cnt:G.cnt,poses:G.poses,fruits:G.fruits,side:G.side,caught:G.caught,ctrl:ST.ctrl,course:EQ().course.replace('course_',''),mode:G.mode,perfect:G.perfect,ghostWin:G.mode==='ghost'&&G.ghostM>0&&G.dist>G.ghostM,bossWin:G.bossWin,gates:G.gates,ura:!!G.uraK,king:G.king};
   res.act=Math.round((res.steps+4*Math.max(0,(M.jumps||0)-(G.pj0||0))+4*(G.sqN||0)+(TOSS[G.mode]?6*G.th.n:(G.mode==='nawa'||G.mode==='keeper'||G.mode==='ninja'?4:2)*(G.cnt||0))+2*(G.fruits||0)+5*(G.poses||0)+2*(G.laneN||0)+(G.pairSteps||0))*60/Math.max(10,G.dur));
-  { const CNTM={ninja:'こ',nawa:'回',keeper:'こ',dance:'こ',target:'点',far:'m',dojo:'こ',punch:'こ',climb:'回',rope:'回',row:'回',limbo:'本',calc:'問',reverse:'回',flag:'回',warmup:'こ',balance:'びょう'}; res.unit=CNTM[G.mode]||(G.mode==='pose'?'こ':G.mode==='fruit'?'こ':G.mode==='side'?'回':'m');
-    res.val=CNTM[G.mode]?G.cnt:G.mode==='pose'?G.poses:G.mode==='fruit'?G.fruits:G.mode==='side'?G.side:res.m; res.combo=G.comboMax||0; }
+  { const CNTM={ninja:'こ',nawa:'回',keeper:'こ',dance:'こ',target:'点',far:'m',dojo:'こ',punch:'こ',climb:'回',rope:'回',row:'回',limbo:'本',calc:'問',reverse:'回',flag:'回',warmup:'こ',balance:'びょう',dodge:'回'}; res.unit=CNTM[G.mode]||(G.mode==='pose'?'こ':G.mode==='fruit'?'こ':G.mode==='side'?'回':'m');
+    res.val=G.mode==='dodge'?G.dodge:CNTM[G.mode]?G.cnt:G.mode==='pose'?G.poses:G.mode==='fruit'?G.fruits:G.mode==='side'?G.side:res.m; res.combo=G.comboMax||0; }
   res.score=Math.max(0,res.m+res.coin*10-res.hit*20);
   $('over').className='on';
-  const body=(extra)=>`${TOSS[G.mode]?tossResult(res):PLUS[G.mode]?plusResult(res):`<h2>🏁 ゴール！</h2><div style="font-family:Fredoka;font-size:64px;color:#F59E0B" class="pop">${res.score}点</div>
+  const body=(extra)=>`${TOSS[G.mode]?tossResult(res):PLUS[G.mode]||G.mode==='dodge'?plusResult(res):`<h2>🏁 ゴール！</h2><div style="font-family:Fredoka;font-size:64px;color:#F59E0B" class="pop">${res.score}点</div>
    <div class="legend" style="grid-template-columns:repeat(3,1fr);margin:10px 0">
     <div><div class="e">🏁</div><b>${res.m} m</b><span class="muted">走った きょり</span></div><div><div class="e">${icE("🪙")}</div><b>${res.coin}まい</b><span class="muted">コイン</span></div>
     <div><div class="e">👣</div><b>${ST.ctrl==='cam'?res.steps+'歩':'—'}</b><span class="muted">その場 走り</span></div>
