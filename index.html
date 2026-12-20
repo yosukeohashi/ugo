@@ -12,35 +12,30 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&family=Kaisei+Decol:wght@700&family=Fredoka:wght@600&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=a125402d">
+<link rel="stylesheet" href="style.css?v=7694b587">
 </head>
 <body>
 <!-- ===== ホーム ===== -->
 <section class="scr on" id="home">
- <div class="hero" id="hero">
-  <div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div><div class="sun">☀️</div>
+ <div class="hero" id="hero"><script>document.getElementById("hero").className="hero s-"+["fuyu","fuyu","haru","haru","haru","natsu","natsu","natsu","aki","aki","aki","fuyu"][new Date().getMonth()]</script>
   <div class="heroIn">
    <h1 class="logo3" aria-label="ウゴ！ うごく かける ゴー！"><img class="l0" src="logo/a.webp?v=56261777" alt=""><img class="l4" src="logo/rib.webp?v=d887c5da" alt=""><img class="l1" src="logo/u.webp?v=161392a3" alt=""><img class="l2" src="logo/go.webp?v=4e77ba02" alt=""><img class="l3" src="logo/ex.webp?v=d26a8dd4" alt=""></h1>
    <div class="tag">カメラの 前で 体を うごかす ゲームが <b>30こ</b>！</div>
   </div>
-  <div class="hill"></div>
-  <div class="hroad"><div class="lane"></div>
-   <div class="runner">🏃</div><div class="obs o1">🪨</div><div class="obs o2">🚧</div><div class="obs o3">🐝</div><div class="obs o4">🪙</div><div class="obs o5">🪙</div>
-  </div>
  </div>
  <div class="pane">
  <div class="card hc">
-  <div class="stepn">1</div><h2>だれが あそぶ？</h2><div id="who" class="row"><span class="muted">よみこみ中…</span></div>
+  <div class="stepn" data-wi="n1">1</div><h2 data-w="who">だれが あそぶ？</h2><div id="who" class="row"><span class="muted">よみこみ中…</span></div>
   <div id="hello" class="hello"></div>
  </div>
  <div class="card hc mcard2">
-  <div class="stepn">2</div><h2>なにで あそぶ？</h2>
+  <div class="stepn" data-wi="n2">2</div><h2 data-w="mode">なにで あそぶ？</h2>
   <div class="chips mtabs" id="mTabs"></div>
   <div class="modes" id="cMode"></div>
   <p class="muted" style="margin:8px 0 0">🪙 どの モードでも コインが もらえるよ。たくさん 体を うごかすほど「💓 うんどうコイン」が ふえる！</p>
  </div>
  <div class="card hc">
-  <div class="stepn">3</div><h2>じゅんび</h2>
+  <div class="stepn" data-wi="n3">3</div><h2 data-w="prep">じゅんび</h2>
   <div class="opt"><b>🗺 コース</b><div class="chips" id="cCourse"></div></div>
   <div class="opt"><b>⏱ 時間</b><div class="chips" id="cDur"></div></div>
   <div class="opt"><b>💪 むずかしさ</b><div class="chips" id="cDiff"></div></div>
@@ -50,45 +45,45 @@
   <p class="muted" id="ctrlNote" style="margin:8px 0 0"></p>
   <details class="how"><summary>❓ うごきかたを 見る</summary>
    <div class="legend" style="margin-top:10px">
-    <div><div class="e">🏃</div><b>その場で 走る</b><span class="muted">走ると 前に すすむ。止まると 止まる</span></div>
-    <div><div class="e">🪨</div><b>左右に よける</b><span class="muted">体ごと 横に 1歩 うごく</span></div>
-    <div><div class="e">🚧</div><b>ジャンプ</b><span class="muted">りょう足で とびこえる</span></div>
-    <div><div class="e">🐝</div><b>しゃがむ</b><span class="muted">ハチの 下を くぐる</span></div>
+    <div><div class="e" data-pl="mv_run">🏃</div><b>その場で 走る</b><span class="muted">走ると 前に すすむ。止まると 止まる</span></div>
+    <div><div class="e" data-pl="mv_dodge">🪨</div><b>左右に よける</b><span class="muted">体ごと 横に 1歩 うごく</span></div>
+    <div><div class="e" data-pl="mv_jump">🚧</div><b>ジャンプ</b><span class="muted">りょう足で とびこえる</span></div>
+    <div><div class="e" data-pl="mv_squat">🐝</div><b>しゃがむ</b><span class="muted">ハチの 下を くぐる</span></div>
    </div>
    <p class="muted" style="margin:10px 0 0">🪙 点数：コインを とると ＋10点。ぶつかると −20点。</p>
    <p class="muted" style="margin:6px 0 0">🪙 コインの もらい方（どの モードでも 同じ）<br>① あそびの 中で とった コイン　② 💓 うんどうコイン：歩く・ジャンプ・しゃがむ などで 体を うごかした 回数が 多いほど ふえる（強さが「ふつう」で ＋2、「しっかり」で ＋5）　③ 50m すすむごとに 1まい　④ モードの ボーナス　⑤ その日 はじめての ＋5まい</p>
   </details>
  </div>
  <div class="quick">
-  <button onclick="growOpen('map')"><i>🗺</i>ぼうけん</button>
-  <button onclick="jump('shop')"><i>🛍</i>ショップ</button><button onclick="jump('meCard')"><i>🏅</i>しょうごう</button><button onclick="jump('histCard')"><i>📈</i>きろく</button>
-  <button onclick="jump('rk')"><i>🏆</i>ランキング</button><button onclick="jump('route')"><i>🗾</i>日本たび</button>
+  <button onclick="growOpen('map')"><i data-wi="map">🗺</i>ぼうけん</button>
+  <button onclick="jump('shop')"><i data-wi="shop">🛍</i>ショップ</button><button onclick="jump('meCard')"><i data-wi="title">🏅</i>しょうごう</button><button onclick="jump('histCard')"><i data-wi="rec">📈</i>きろく</button>
+  <button onclick="jump('rk')"><i data-wi="rank">🏆</i>ランキング</button><button onclick="jump('route')"><i data-wi="trip">🗾</i>日本たび</button>
  </div>
- <div class="card" id="grow"><h2>🗺 ウゴ！の ぼうけん</h2><div class="stabs" id="growTabs"></div><div id="growBody"></div></div>
+ <div class="card" id="grow"><h2 data-w="map map">🗺 ウゴ！の ぼうけん</h2><div class="stabs" id="growTabs"></div><div id="growBody"></div></div>
  <div id="seasonBox"></div>
- <div class="card"><h2>🗾 みんなで 日本たび</h2><div class="muted">この 端末で あそんだ みんなの きょりを 合わせて、東京から 日本を たびするよ。</div>
+ <div class="card"><h2 data-w="trip trip">🗾 みんなで 日本たび</h2><div class="muted">この 端末で あそんだ みんなの きょりを 合わせて、東京から 日本を たびするよ。</div>
   <div class="route" id="route"></div><div class="mcard"><div class="pbar"><i id="jBar" style="width:0"></i></div><b id="jTxt"></b></div></div>
- <div class="card"><h2>📅 今週の ミッション</h2><div id="mis" class="muted">よみこみ中…</div></div>
- <div class="card" id="histCard" style="display:none"><h2>📈 わたしの きろく（2しゅうかん）</h2><canvas id="histCv"></canvas><p class="muted" id="histTxt" style="margin:4px 0 0"></p></div>
- <div class="card" id="meCard" style="display:none"><h2>🏅 わたしの しょうごう <span id="streak" style="font-size:18px"></span></h2><div class="bdg" id="bdg"></div></div>
- <div class="card" id="shop"><div class="shopw"><h2 style="margin:0">🛍 ショップ</h2><span class="wallet" id="wallet">🪙 0</span></div>
+ <div class="card"><h2 data-w="mission mission">📅 今週の ミッション</h2><div id="mis" class="muted">よみこみ中…</div></div>
+ <div class="card" id="histCard" style="display:none"><h2 data-w="rec rec">📈 わたしの きろく<small>（2しゅうかん）</small></h2><canvas id="histCv"></canvas><p class="muted" id="histTxt" style="margin:4px 0 0"></p></div>
+ <div class="card" id="meCard" style="display:none"><h2 data-w="title title">🏅 わたしの しょうごう <span id="streak" style="font-size:18px"></span></h2><div id="bdg"></div></div>
+ <div class="card" id="shop"><div class="shopw"><h2 data-w="shop shop" style="margin:0">🛍 ショップ</h2><span class="wallet" id="wallet">🪙 0</span></div>
   <p class="muted" style="margin:6px 0 0">どの モードで あそんでも コインが たまるよ。あそびの 中で とった コインに、体を たくさん うごかすほど ふえる「💓 うんどうコイン」が プラスされる！キャラクターや コース、ぼうしと こうかんしよう！「ごほうび」は、がんばると もらえるよ。</p>
   <div class="stabs" id="stabs"></div><div class="items" id="items"></div></div>
- <div class="card"><h2>🏆 きょうの ランキング</h2><ol class="rank" id="rk"></ol>
+ <div class="card"><h2 data-w="rank rank">🏆 きょうの ランキング</h2><ol class="rank" id="rk"></ol>
   <p class="muted" id="rkTotal"></p></div>
- <div class="card" id="dataCard"><h2>💾 記録の ひかえ（おうちの人・先生へ）</h2><p class="muted" style="margin:0 0 10px">名前・記録・コインは、この 端末の ブラウザの 中だけに ほぞん されます。ブラウザの データを 消すと 記録も 消えるので、ときどき ひかえを とってください。べつの 端末に うつす ときにも 使えます。</p>
+ <div class="card" id="dataCard"><h2 data-w="data data">💾 記録の ひかえ<small>（おうちの人・先生へ）</small></h2><p class="muted" style="margin:0 0 10px">名前・記録・コインは、この 端末の ブラウザの 中だけに ほぞん されます。ブラウザの データを 消すと 記録も 消えるので、ときどき ひかえを とってください。べつの 端末に うつす ときにも 使えます。</p>
   <div class="row"><button class="btn g sm" onclick="dataOut()">⬇ ひかえを とる</button><button class="btn g sm" onclick="$('dataFile').click()">⬆ ひかえから もどす</button><button class="btn g sm" onclick="delPlayer()">🗑 えらんで いる 人を 消す</button><input type="file" id="dataFile" accept=".json,application/json" style="display:none" onchange="dataIn(this)"></div></div>
  <p class="sub" style="font-size:13px">カメラの えいぞうは この 端末の 中だけで つかいます。ほぞんも 送信も しません。</p>
 </div>
  <div class="dock"><div class="dockIn">
   <div class="sum" id="dockSum"></div>
-  <button class="go" id="goBtn" onclick="toSetup()"><span class="gi" id="goIcon">🏃</span><span>スタート！</span></button>
+  <button class="go" id="goBtn" onclick="toSetup()"><span class="gi" id="goIcon">🏃</span><span data-w="start">スタート！</span></button>
  </div></div>
 </section>
 
 <!-- ===== カメラ じゅんび ===== -->
 <section class="scr" id="setup" style="background:#0f3d33"><div class="pane">
- <h1 style="font-size:30px">📷 カメラの じゅんび</h1>
+ <h1 data-w="cam cam" style="font-size:30px">📷 カメラの じゅんび</h1>
  <div class="sub" id="suMsg">カメラから 2mくらい はなれて、頭から 足まで うつるように 立とう</div>
  <div id="suNote"></div>
  <div class="stage"><video id="vid" playsinline muted></video><canvas id="suCv"></canvas></div>
@@ -110,14 +105,17 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="grow.js?v=173fc337"></script>
+<script src="grow.js?v=4c5b8641"></script>
 <script src="store.js?v=80634686"></script>
 <script src="throw.js?v=32fb0c81"></script>
 <script src="stages.js?v=ddc1a6a8"></script>
-<script src="menu.js?v=bcce8c0e"></script>
-<script src="app.js?v=48e0a2c6"></script>
-<script src="toss.js?v=69666783"></script>
-<script src="plus.js?v=de81bcb6"></script>
-<script type="module" src="scene3d.js?v=c86e46ef"></script>
+<script src="words.js?v=e34c2432"></script>
+<script src="ui.js?v=489aba11"></script>
+<script src="titles.js?v=9c6c9297"></script>
+<script src="menu.js?v=7d25944f"></script>
+<script src="app.js?v=f401135c"></script>
+<script src="toss.js?v=4efe7287"></script>
+<script src="plus.js?v=4f80af68"></script>
+<script type="module" src="scene3d.js?v=b706df59"></script>
 </body>
 </html>

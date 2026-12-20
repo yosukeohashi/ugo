@@ -64,6 +64,10 @@
 | `icons.webp` | ショップなどで使う絵 |
 | `menu.js` | ゲームの案内（種類分け・くわしい説明・きょうのおすすめ） |
 | `modes.webp` | 30のゲームの絵（Blenderで作成） |
+| `ui.js` `ui.webp` `places.webp` `gacha.webp` | 小さな 絵・コースの 島・日本たびの 名所・ガチャ（絵は Blender） |
+| `words.js` `words.webp` `wicons.webp` | 見出しの 立体の 文字と かざり（絵は Blender） |
+| `titles.js` `titles.webp` | しょうごうの メダル 63こ（絵は Blender） |
+| `hero-*.webp` | 3Dの準備ができるまで出す、最初の画面の景色 |
 | `logo/` | タイトルロゴ（Blenderで作成。文字ごとに分けて動かす） |
 | `vendor/three.js` | 3D表示の部品（three.js、MITライセンス。`vendor/three-LICENSE.txt`） |
 

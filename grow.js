@@ -87,11 +87,11 @@ const stars=s=>[0,1,2].map(i=>`<i class="${s[i]?'on':''}">★</i>`).join('')+(s[
 const faceOf=e=>e[0]==='@'?ic(e.slice(1)):e;
 function growView(){ const box=$('growBody'); if(!box) return; $('growTabs').innerHTML=GTABS.map(([k,t])=>`<button class="chip ${gTab===k?'on':''}" onclick="gTabGo('${k}')">${t}</button>`).join('');
   const g=gme(); if(!g){ box.innerHTML='<p class="muted">名前を えらぶと、ぼうけんの きろくが 見られるよ。</p>'; return; }
-  box.innerHTML=({map:gMap,day:gDay,medal:gMedal,body:gBody,pet:gPet,boss:gBoss})[gTab](g); if(gTab==='body') radar(g); }
+  box.innerHTML=({map:gMap,day:gDay,medal:gMedal,body:gBody,pet:gPet,boss:gBoss})[gTab](g); if(gTab==='body') radar(g); if(gTab==='map') gmapLay(); }
 /* 🗺 ぼうけんマップ */
 function gMap(g){ const has=c=>owns('course_'+c), sel=gSel||cid(), i=GROW.MAP.findIndex(x=>x[0]===sel), M=GROW.MAP[i], s=g.st[sel]||[0,0,0,0];
-  const node=(x,k)=>{ const c=x[0], T=THEMES['course_'+c], o=has(c); return `<button class="gnode ${o?'':'lock'} ${c===sel?'sel':''}" style="--a:${T.sky[0]};--b:${T.ground}" onclick="gPick('${c}')"><small>${k+1}</small><span class="gi">${o?ic(C2M['course_'+c]):'🔒'}</span><b>${T.nm}</b><span class="gst">${stars(g.st[c]||[0,0,0,0])}</span></button>`; };
-  const king=`<button class="gnode king ${g.kingOK?'':'lock'} ${sel==='king'?'sel':''}" onclick="gPick('king')"><small>さいご</small><span class="gi">${g.kingOK?ic('boss_king'):'❓'}</span><b>${g.kingOK?'キングドラゴン':'？？？'}</b><span class="gst">${g.king?'<i class="on">♛</i>':''}</span></button>`;
+  const node=(x,k)=>{ const c=x[0], T=THEMES['course_'+c], o=has(c); return `<button class="gnode ${o?'':'lock'} ${c===sel?'sel':''}" style="--a:${T.sky[0]};--b:${T.ground}" onclick="gPick('${c}')"><small>${k+1}</small><span class="gi">${pl('course_'+c)||(o?ic(C2M['course_'+c]):'🔒')}${o||!uiOK?'':`<i class="glk">${ui('lock')}</i>`}</span><b>${T.nm}</b><span class="gst">${stars(g.st[c]||[0,0,0,0])}</span></button>`; };
+  const king=`<button class="gnode king ${g.kingOK?'':'lock'} ${sel==='king'?'sel':''}" onclick="gPick('king')"><small>さいご</small><span class="gi">${g.kingOK?pl('course_king',ic('boss_king')):`<i class="gq">${ui('ques')||'❓'}</i>`}</span><b>${g.kingOK?'キングドラゴン':'？？？'}</b><span class="gst">${g.king?'<i class="on">♛</i>':''}</span></button>`;
   let d; if(sel==='king') d=g.kingOK?`<h3>👑 さいごの 大ボス キングドラゴン</h3><p>2分間の しょうぶ！ 体力は ふつうの ボスの 約2ばい。たおすと ＋50まいと「キングの オーラ」が もらえるよ。</p><button class="btn o" onclick="gKing()">⚔️ たたかう！</button>`
     :`<h3>❓ なにかが まって いる…</h3><p>12コース すべてで 星を 1こ いじょう とって、星を 合計 ${GROW.KING_STAR}こ あつめると あらわれるよ（いま ${g.starN}こ）。</p>`;
   else { const o=has(sel), prev=i>0?THEMES['course_'+GROW.MAP[i-1][0]].nm:'', U=GROW.URANM[GROW.URA[sel]], open=uraOpen(sel);
@@ -104,15 +104,15 @@ function gKing(){ ST.king=true; ST.ura=false; ST.mode='boss'; chips(); toSetup()
 /* 🎁 きょうの ミッション */
 function gDay(g){ const T=g.today, n=T.list.filter(q=>q.now>=q.goal).length;
   return `<p class="gsum">きょうの 3つの ミッション　<b>${n}</b> / 3</p>${T.list.map(q=>`<div class="gday ${q.now>=q.goal?'ok':''}"><span>${q.e}</span><div><b>${q.jp}</b><div class="pbar"><i style="width:${q.now/q.goal*100}%"></i></div></div><em>${q.now>=q.goal?'✔':q.now+' / '+q.goal}</em></div>`).join('')}
-   <div class="gchest ${T.done?'open':''}">${T.done?'🎉 たからばこが 開いた！ ＋20まい':'🎁 ぜんぶ できると、たからばこが 開くよ（＋20まい）'}</div><p class="muted">ミッションは 毎日 かわるよ。コインは 1日 ${GROW.DAY_CAP}まいまで（星・メダル・ミッションの ごほうびは べつ）。つかれたら 休もう。</p>`; }
+   <div class="gchest ${T.done?'open':''}">${ui(T.done?'chesto':'chest')}${T.done?'🎉 たからばこが 開いた！ ＋20まい':'ぜんぶ できると、たからばこが 開くよ（＋20まい）'}</div><p class="muted">ミッションは 毎日 かわるよ。コインは 1日 ${GROW.DAY_CAP}まいまで（星・メダル・ミッションの ごほうびは べつ）。つかれたら 休もう。</p>`; }
 /* 🥇 メダル */
 function gMedal(g){ return `<p class="gsum">メダル <b>${g.medalN}</b> / ${Object.keys(GROW.MEDAL).length*4}</p><div class="gmed">${Object.keys(GROW.MEDAL).map(m=>{ const q=GROW.MEDAL[m], r=g.rk[m], v=g.md[m]||0, nx=q[1][r], t=MODES[m][0].split(' ');
-    return `<button onclick="gMode('${m}')" class="r${r}"><span>${r?GROW.RANK[r][0]:'<i>'+t[0]+'</i>'}</span><b>${t.slice(1).join(' ')}</b><small>いま ${v||(m==='num'?'まだ':0)}</small><small>${nx?`つぎ ${GROW.RANK[r+1][0]} ${nx}${q[2]}`:'🎉 さいこう！'}</small></button>`; }).join('')}</div><p class="muted">おすと、その モードを えらべるよ。メダル 1つで ＋5まい。</p>`; }
+    return `<button onclick="gMode('${m}')" class="r${r}"><span>${r?rkE(r):'<i>'+(mart(m)||t[0])+'</i>'}</span><b>${t.slice(1).join(' ')}</b><small>いま ${v||(m==='num'?'まだ':0)}</small><small>${nx?`つぎ ${rkE(r+1)} ${nx}${q[2]}`:'🎉 さいこう！'}</small></button>`; }).join('')}</div><p class="muted">おすと、その モードを えらべるよ。メダル 1つで ＋5まい。</p>`; }
 function gMode(m){ ST.mode=m; ST.king=false; saveSet(); chips(); SE.tick(); toast(MODES[m][0]+' を えらんだよ'); jump('goBtn'); }
 /* 💪 からだレベル */
 function gBody(g){ const low=GROW.BODY.slice().sort((a,b)=>g.xp[a[0]]-g.xp[b[0]])[0];
   return `<p class="gsum">からだレベル 合計 <b>${g.lvSum}</b></p><div class="gbody"><canvas id="radar"></canvas><div>${GROW.BODY.map(b=>{ const l=g.lv[b[0]], a=GROW.need(l), z=GROW.need(l+1), x=g.xp[b[0]]; return `<div class="gday"><span>${b[1]}</span><div><b>${b[2]}　レベル ${l}</b><div class="pbar"><i style="width:${clamp((x-a)/(z-a)*100,0,100)}%"></i></div></div><em>あと ${Math.max(0,z-x)}</em></div>`; }).join('')}</div></div>
-   <div class="gtip">💡 つぎは「<b>${low[2]}</b>」を のばして みよう！ <span class="row">${low[3].map(m=>`<button class="chip" onclick="gMode('${m}')">${MODES[m][0]}</button>`).join('')}</span></div>`; }
+   <div class="gtip">💡 つぎは「<b>${low[2]}</b>」を のばして みよう！ <span class="row">${low[3].map(m=>`<button class="chip" onclick="gMode('${m}')">${mart(m)+mName(m)}</button>`).join('')}</span></div>`; }
 function radar(g){ const cv=$('radar'); if(!cv) return; const r0=Math.min(devicePixelRatio||1,2), W=cv.clientWidth||300, H=W; cv.width=W*r0; cv.height=H*r0; const c=cv.getContext('2d'); c.scale(r0,r0); const mx=Math.max(5,...GROW.BODY.map(b=>g.lv[b[0]])), cx=W/2, cy=H/2+8, R=W*.33, p=(i,k)=>[cx+Math.sin(i*Math.PI*.4)*R*k,cy-Math.cos(i*Math.PI*.4)*R*k];
   const poly=f=>{ c.beginPath(); for(let i=0;i<5;i++) c[i?'lineTo':'moveTo'](...p(i,f(i))); c.closePath(); };
   for(let k=1;k<=4;k++){ poly(()=>k/4); c.fillStyle=k===4?'#f0fdf6':'transparent'; c.fill(); c.strokeStyle='#cfe5da'; c.lineWidth=1.5; c.stroke(); } for(let k=1;k<4;k++){ poly(()=>k/4); c.stroke(); } for(let i=0;i<5;i++){ c.beginPath(); c.moveTo(cx,cy); c.lineTo(...p(i,1)); c.stroke(); }

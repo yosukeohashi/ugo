@@ -102,5 +102,5 @@ function tossDraw(g,W,H){ const T=G.th, t=performance.now(); if(!T) return; cons
   else if(idle>(T.n?7000:1200)&&G.msgT<=0&&T.st==='ready') tag(far?'反対の 手を ななめ上に のばして、思いきり ふろう':'手を 頭の 後ろに 上げて、前に ビュッと ふりぬこう',W/2,H*.8,f*1.15,'rgba(15,23,42,.78)'); }
 /* けっかの 画面（投げる ゲーム用） */
 function tossResult(res){ const T=G.th, c=(e,v,n)=>`<div><div class="e">${e}</div><b>${v}</b><span class="muted">${n}</span></div>`, two=G.mode==='target'?c('🎯',T.hit+'こ','当たり'):G.mode==='far'?c('☄️',T.best+'m','さいこう'):c('🌟',T.gold+'回','ゴールドボール');
-  return `<h2>🏁 おわり！</h2><div style="font-family:Fredoka;font-size:64px;color:#F59E0B" class="pop">${G.mode==='dojo'?'○ ':''}${G.cnt}${{target:'点',far:'m',dojo:'こ'}[G.mode]}</div>
+  return `<h2>${wh('end','goal','🏁 おわり！')}</h2><div style="font-family:Fredoka;font-size:64px;color:#F59E0B" class="pop">${G.mode==='dojo'?'○ ':''}${G.cnt}${{target:'点',far:'m',dojo:'こ'}[G.mode]}</div>
    <div class="legend" style="grid-template-columns:repeat(3,1fr);margin:10px 0">${c('💪',T.n+'回','投げた')}${two}${c(icE('🪙'),res.coin+'まい','コイン')}</div>`; }
