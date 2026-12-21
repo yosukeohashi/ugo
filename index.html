@@ -12,15 +12,23 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&family=Kaisei+Decol:wght@700&family=Fredoka:wght@600&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=627473b4">
+<link rel="stylesheet" href="style.css?v=8c24dce5">
 </head>
 <body>
+<!-- ===== オープニング（opening.js） ===== -->
+<div id="opening" hidden role="dialog" aria-label="オープニング">
+ <video id="opVid" playsinline muted preload="auto"></video>
+ <button id="opSound" class="opb">🔊 音を出す</button>
+ <button id="opSkip" class="opb">スキップ ▶▶</button>
+ <button id="opPlay" class="opbig" hidden>▶ オープニングを 見る</button>
+</div>
 <!-- ===== ホーム ===== -->
 <section class="scr on" id="home">
  <div class="hero" id="hero"><script>document.getElementById("hero").className="hero s-"+["fuyu","fuyu","haru","haru","haru","natsu","natsu","natsu","aki","aki","aki","fuyu"][new Date().getMonth()]</script>
   <div class="heroIn">
    <h1 class="logo3" aria-label="ウゴ！ うごく かける ゴー！"><img class="l0" src="logo/a.webp?v=56261777" alt=""><img class="l4" src="logo/rib.webp?v=d887c5da" alt=""><img class="l1" src="logo/u.webp?v=161392a3" alt=""><img class="l2" src="logo/go.webp?v=4e77ba02" alt=""><img class="l3" src="logo/ex.webp?v=d26a8dd4" alt=""></h1>
    <div class="tag">カメラの 前で 体を うごかす ゲームが <b>30こ</b>！</div>
+   <button class="opAgain" onclick="opOpen(true)">🎬 オープニング</button>
   </div>
  </div>
  <div class="pane">
@@ -106,6 +114,7 @@
 
 <div class="toast" id="toast"></div>
 
+<script src="opening.js?v=7e270144"></script>
 <script src="grow.js?v=cd6c4440"></script>
 <script src="store.js?v=d495de90"></script>
 <script src="throw.js?v=32fb0c81"></script>

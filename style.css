@@ -292,3 +292,15 @@ h1 .wh .wi,h2 .wh .wi,.wget .wh .wi{width:56px}#over .wh .wi{width:72px}.mdone>.
 .hero.s-haru{background-image:url(hero-haru.webp?v=fe8a594c)}.hero.s-natsu{background-image:url(hero-natsu.webp?v=6e8642ce)}.hero.s-aki{background-image:url(hero-aki.webp?v=9457c812)}.hero.s-fuyu{background-image:url(hero-fuyu.webp?v=9a263a1b)}
 .gout{top:400px;bottom:auto}.gout p{text-shadow:0 2px 6px rgba(0,0,0,.6)}@media(max-width:600px){.gout p{font-size:21px}}
 .mart.evart{background-image:url(events.webp?v=c9e803c1);background-size:400% auto}.mrec.mev{background:#e11d48;color:#fff}
+
+/* ===== オープニング ===== */
+#opening{position:fixed;inset:0;z-index:200;background:#000;display:flex;align-items:center;justify-content:center;opacity:1;transition:opacity .45s}
+#opening[hidden]{display:none}
+#opening.out{opacity:0}
+#opVid{width:100%;height:100%;object-fit:contain;background:#000}
+.opb{position:absolute;border:2px solid rgba(255,255,255,.85);background:rgba(0,0,0,.45);color:#fff;font-size:18px;font-weight:700;border-radius:99px;padding:10px 18px;cursor:pointer;backdrop-filter:blur(4px)}
+#opSkip{right:16px;bottom:max(16px,env(safe-area-inset-bottom))}
+#opSound{right:16px;top:max(16px,env(safe-area-inset-top))}
+.opbig{position:absolute;border:0;border-radius:99px;background:#ffd23f;color:#3a2500;font-size:26px;font-weight:700;padding:18px 34px;box-shadow:0 6px 0 #c98f00;cursor:pointer}
+html.opOn,html.opOn body{overflow:hidden}
+.opAgain{position:absolute;left:12px;top:12px;z-index:4;border:2px solid rgba(255,255,255,.9);background:rgba(6,95,70,.88);color:#fff;font-size:15px;font-weight:700;border-radius:99px;padding:6px 14px;cursor:pointer;box-shadow:0 3px 8px rgba(0,0,0,.3);text-shadow:0 1px 3px rgba(0,0,0,.4)}
