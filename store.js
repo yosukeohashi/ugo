@@ -32,7 +32,7 @@ const STORE=(()=>{
       out.players.push({no,name,spent:num(p.spent,1e9),items,equip:cleanEq(p.equip),sets:[0,1,2].map(i=>S[i]?cleanEq(S[i]):null),gacha:String(p.gacha||'').slice(0,10)}); });
     const N=['m','coin','hit','dodge','jump','squat','steps','sec','bonus','perfect','gates','val','cnt','poses','fruits','side','caught','combo','tm','df'];
     ((d&&Array.isArray(d.log))?d.log:[]).forEach(r=>{ if(!r||!seen[r.no]||!(Number(r.t)>0)||!(Number(r.t)<4e12)) return; const q={t:Number(r.t),no:Number(r.no),mode:String(r.mode||'normal').replace(/[^a-z]/g,'').slice(0,10),course:String(r.course||'field').replace(/[^a-z]/g,'').slice(0,12)};
-      N.forEach(k=>{ const v=num(r[k],99999); if(v) q[k]=v; }); if(r.ghostWin) q.ghostWin=1; if(r.bossWin) q.bossWin=1; if(r.ura) q.ura=1; if(r.king) q.king=1; if(known(r.pet)&&slotOf(r.pet)==='pet') q.pet=r.pet; out.log.push(q); });
+      N.forEach(k=>{ const v=num(r[k],99999); if(v) q[k]=v; }); if(r.ghostWin) q.ghostWin=1; if(r.bossWin) q.bossWin=1; if(r.ura) q.ura=1; if(r.king) q.king=1; if(known(r.pet)&&slotOf(r.pet)==='pet') q.pet=r.pet; if(['yuki','haru','natsu','aki'].includes(r.ev)) q.ev=r.ev; out.log.push(q); });
     out.log.sort((a,b)=>a.t-b.t); return out; }
   const load=()=>{ let d=null; try{ d=JSON.parse(localStorage.getItem(KEY)||'null'); }catch(e){} return clean(d); };
   const save=d=>{ try{ localStorage.setItem(KEY,JSON.stringify(d)); }catch(e){ throw new Error('この 端末に ほぞん できませんでした（ブラウザの あきが ないか、ほぞんが きんしされて います）'); } };
@@ -97,6 +97,7 @@ const STORE=(()=>{
       const q={t:Date.now(),no:p.no,mode,course:r.course||'field',m,sec,steps,perfect,coin:num(r.coin,999),hit:num(r.hit,999),dodge:num(r.dodge,999),jump:num(r.jump,999),squat:num(r.squat,999),val:num(r.val,9999),cnt:num(r.cnt,999),
         gates:mode==='circuit'?num(r.gates,30):0,poses:mode==='pose'?num(r.poses,60):0,fruits:mode==='fruit'?num(r.fruits,200):0,side:mode==='side'?num(r.side,80):0,caught:mode==='daruma'?num(r.caught,99):0,combo:num(r.combo,999),ghostWin:!!r.ghostWin&&mode==='ghost',bossWin:!!r.bossWin&&mode==='boss',tm:mode==='num'?num(r.tm,99999):0,df:mode==='num'?num(r.df,6):0,ura:!!r.ura,king:!!r.king&&mode==='boss'};
       if(p.equip.pet) q.pet=p.equip.pet;
+      if(['yuki','haru','natsu','aki'].includes(r.ev)&&(mode==='target'||mode==='fruit')) q.ev=r.ev;   /* 季節の イベント */
       const modeBonus=(mode==='rhythm'?Math.min(20,Math.floor(perfect/5)):0)+(q.ghostWin?10:0)+(q.bossWin?(q.king?50:20):0)+(q.ura&&m>=50?5:0)+Math.min(30,q.gates*5)+(mode==='daruma'&&m>=50&&!q.caught?5:0)+(mode==='side'?Math.min(10,Math.floor(q.side/5)):0);
       /* うんどうコイン：体を うごかした 回数 8回ごとに 1まい ＋ 強さの ボーナス。上限 60まい */
       const act=Math.min(num(r.act,999),300), exBonus=Math.min(60,Math.floor(act*sec/60/8)+(act>=80?5:act>=35?2:0));

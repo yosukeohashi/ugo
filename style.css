@@ -125,7 +125,7 @@ select{font:inherit;font-size:20px;padding:8px 12px;border-radius:14px;border:3p
 .pop{animation:pop .4s ease-out}
 @keyframes fly{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-130px) scale(.3)}}
 #nmIn{font:inherit;font-size:20px;padding:8px 12px;border-radius:14px;border:3px solid var(--line);width:200px;max-width:100%}
-.ic{display:inline-block;width:1.25em;height:1.25em;background:url(icons.webp?v=1e39ecd9) 0 0/1200% auto no-repeat;vertical-align:middle}
+.ic{display:inline-block;width:1.25em;height:1.25em;background:url(icons.webp?v=e1bc26fa) 0 0/1200% auto no-repeat;vertical-align:middle}
 .item .e .ic{display:block;width:1.8em;height:1.8em;margin:0 auto 4px}.zk .ic{width:34px;height:34px}.gbox .big .ic{width:2em;height:2em}
 .cv3{position:absolute;inset:0;width:100%;height:100%;display:block}#cv{z-index:1}#pip,#pauseBtn{z-index:2}#over{z-index:3}
 #hero{height:min(440px,58vh)}.hero .cv3{animation:cvin .5s ease-out}@keyframes cvin{from{opacity:0}}.hero.d3 .tag{text-shadow:0 2px 6px rgba(0,0,0,.45)}
@@ -291,3 +291,4 @@ h1 .wh .wi,h2 .wh .wi,.wget .wh .wi{width:56px}#over .wh .wi{width:72px}.mdone>.
 /* 3Dが 出るまでの 絵（季節ごと） */
 .hero.s-haru{background-image:url(hero-haru.webp?v=fe8a594c)}.hero.s-natsu{background-image:url(hero-natsu.webp?v=6e8642ce)}.hero.s-aki{background-image:url(hero-aki.webp?v=9457c812)}.hero.s-fuyu{background-image:url(hero-fuyu.webp?v=9a263a1b)}
 .gout{top:400px;bottom:auto}.gout p{text-shadow:0 2px 6px rgba(0,0,0,.6)}@media(max-width:600px){.gout p{font-size:21px}}
+.mart.evart{background-image:url(events.webp?v=c9e803c1);background-size:400% auto}.mrec.mev{background:#e11d48;color:#fff}

@@ -75,7 +75,7 @@ function tossDraw(g,W,H){ const T=G.th, t=performance.now(); if(!T) return; cons
   if(G.mode==='target'){
     for(let i=0;i<9;i++){ const z=2+i*2.7, p=tossPt(tossX(T.aim,z),z,.04,W,H); g.globalAlpha=.85-.07*i; g.fillStyle=THROW.cock?'#fde047':'#fff'; g.beginPath(); g.ellipse(p.x,p.y,p.s*.16,p.s*.07,0,0,7); g.fill(); } g.globalAlpha=1;
     T.tg.slice().sort((a,b)=>TGK[b.k].z-TGK[a.k].z).forEach(q=>{ if(q.dead||t<q.t0) return; const K=TGK[q.k], p=tossPt(tossX(q.l,K.z),K.z,0,W,H), top={can:1.5,balloon:4.4,board:2.75,star:4.4}[q.k], me=Math.abs(q.l-T.aim)<.55;
-      if(!D3){ const h={can:.6,balloon:2.9,board:1.1,star:1.9}[q.k], w={can:1.25,balloon:2.3,board:2.5,star:4}[q.k]; emo(g,'@tw_'+q.k,p.x,p.y-p.s*h+p.s*w/1.25*.36,p.s*w/1.25); }
+      if(!D3){ const h={can:.6,balloon:2.9,board:1.1,star:1.9}[q.k], w={can:1.25,balloon:2.3,board:2.5,star:4}[q.k]; emo(g,'@'+TSKIN(q.k),p.x,p.y-p.s*h+p.s*w/1.25*.36,p.s*w/1.25); }
       if(on) tag(K.pt+'点',p.x,p.y-p.s*top-f*.5,f*(me?1.1:.85),me?'#f97316':'rgba(15,23,42,.65)'); }); }
   if(dj&&!D3){ const p=tossPt(0,13,0,W,H), w=p.s*2.9; emo(g,'@tw_board',p.x,p.y-p.s*1.3+w/1.25*.36,w/1.25); }
   if(far) for(let m=10;m<=120;m+=10){ const r=m-G.dist+PR; if(r<1||r>62) continue; const p=tossPt(1.45,m,0,W,H), w=p.s*2.5; if(!D3) emo(g,'@tw_flag',p.x,p.y-p.s*1.2+w/1.25*.36,w/1.25); if(r<27) tag(m+'m',p.x,p.y-p.s*2.75,Math.max(10,p.s*.55),m<=T.best?'#f59e0b':'rgba(13,118,110,.9)'); }
