@@ -35,7 +35,7 @@ const GROW=(()=>{
   const PGEAR={pneck_bell:3,phead_flower:6,pside_bubble:10,pback_prop:15,pneck_medal:25,phead_halo:40,pback_rocket:60,pside_spirit:100};
   /* きょうの ミッション（9しゅるいから 3つ。日づけで 決まる） */
   const DAY=[['m','🏁','合計 300m 走る',300],['jump','🚧','ジャンプを 8回 せいこう',8],['squat','🐝','しゃがみを 8回 せいこう',8],['dodge','🪨','15回 よける',15],['coin','🪙','コインを 30まい とる',30],['kinds','🎮','ちがう モードを 3つ あそぶ',3],['arm','💪','パンチ・まとあてなど うでの モードで 20こ',20],['nomiss','✨','ぶつからずに 100m 走る',1],['combo','🔥','8れんぞくで せいこう',8]];
-  const STAR_COIN=10, MEDAL_COIN=5, DAY_COIN=20, DAY_CAP=300, REST_SEC=900;
+  const STAR_COIN=10, MEDAL_COIN=5, DAY_COIN=20, REST_SEC=900;
 
   const dayMis=d=>{ const a=d.split('/').map(Number); let s=a[0]*372+a[1]*31+a[2]; const L=DAY.slice(), out=[]; while(out.length<3){ s=(s*1103515245+12345)%2147483648; out.push(L.splice(Math.floor(s/65536)%L.length,1)[0]); } return out; };
   const level=xp=>Math.min(99,Math.floor((1+Math.sqrt(1+4*xp/50))/2)), need=n=>50*n*(n-1);
@@ -70,7 +70,7 @@ const GROW=(()=>{
   const petName=(id,s)=>(PETNM[id.slice(4)]||[])[Math.max(1,s)-1]||'あいぼう';
   const petIcon=(id,s)=>s>1?id+'_'+s:id;
   const slim=g=>{ const o=Object.assign({},g); delete o.day; return o; };
-  return {DROP,STARCH,MAP,URA,URANM,URA_M,KING_STAR,BOSS,MEDAL,RANK,BODY,EGG,EVO,DAY_CAP,REST_SEC,start,add,fin,rewards,badges,diff,slim,stage,need,petIcon,petName,PGEAR};
+  return {DROP,STARCH,MAP,URA,URANM,URA_M,KING_STAR,BOSS,MEDAL,RANK,BODY,EGG,EVO,REST_SEC,start,add,fin,rewards,badges,diff,slim,stage,need,petIcon,petName,PGEAR};
 })();
 
 /* ==========================================================================
@@ -106,7 +106,7 @@ function gKing(){ ST.king=true; ST.ura=false; ST.mode='boss'; chips(); toSetup()
 /* 🎁 きょうの ミッション */
 function gDay(g){ const T=g.today, n=T.list.filter(q=>q.now>=q.goal).length;
   return `<p class="gsum">きょうの 3つの ミッション　<b>${n}</b> / 3</p>${T.list.map(q=>`<div class="gday ${q.now>=q.goal?'ok':''}"><span>${q.e}</span><div><b>${q.jp}</b><div class="pbar"><i style="width:${q.now/q.goal*100}%"></i></div></div><em>${q.now>=q.goal?'✔':q.now+' / '+q.goal}</em></div>`).join('')}
-   <div class="gchest ${T.done?'open':''}">${ui(T.done?'chesto':'chest')}${T.done?'🎉 たからばこが 開いた！ ＋20まい':'ぜんぶ できると、たからばこが 開くよ（＋20まい）'}</div><p class="muted">ミッションは 毎日 かわるよ。コインは 1日 ${GROW.DAY_CAP}まいまで（星・メダル・ミッションの ごほうびは べつ）。つかれたら 休もう。</p>`; }
+   <div class="gchest ${T.done?'open':''}">${ui(T.done?'chesto':'chest')}${T.done?'🎉 たからばこが 開いた！ ＋20まい':'ぜんぶ できると、たからばこが 開くよ（＋20まい）'}</div><p class="muted">ミッションは 毎日 かわるよ。つかれたら 休もう。15分 あそんだ 日は「きょうは おしまい」を おすと、つぎに あそぶ 日に ＋30まい もらえるよ。</p>`; }
 /* 🥇 メダル */
 function gMedal(g){ return `<p class="gsum">メダル <b>${g.medalN}</b> / ${Object.keys(GROW.MEDAL).length*4}</p><div class="gmed">${Object.keys(GROW.MEDAL).map(m=>{ const q=GROW.MEDAL[m], r=g.rk[m], v=g.md[m]||0, nx=q[1][r], t=MODES[m][0].split(' ');
     return `<button onclick="gMode('${m}')" class="r${r}"><span>${r?rkE(r):'<i>'+(mart(m)||t[0])+'</i>'}</span><b>${t.slice(1).join(' ')}</b><small>いま ${v||(m==='num'?'まだ':0)}</small><small>${nx?`つぎ ${rkE(r+1)} ${nx}${q[2]}`:'🎉 さいこう！'}</small></button>`; }).join('')}</div><p class="muted">おすと、その モードを えらべるよ。メダル 1つで ＋5まい。</p>`; }
@@ -136,4 +136,7 @@ async function gDrop(id){ const sl=id.split('_')[0]; try{ ST.me=await run('equip
 function gBoss(g){ return `<p class="gsum">たおした ボス <b>${g.bossN+(g.king?1:0)}</b> / 13</p><div class="gboss">${GROW.MAP.map(x=>x[0]).concat('king').map(c=>{ const b=GROW.BOSS[c], n=c==='king'?g.king:g.bk[c]||0; return `<div class="${n?'':'no'}"><span>${ic(b[0])}</span><b>${n?b[1]:'？？？'}</b><small>${n?n+'回 たおした':c==='king'?'ぼうけんマップの さいご':THEMES['course_'+c].nm+'に いるよ'}</small>${dropBtn(c,n)}</div>`; }).join('')}</div><p class="muted">コースを えらんで「🐲 ボス」モードで 走ると、そのコースの ボスが 出るよ。はじめて たおすと「落としもの」が もらえて、身に つけられるよ。</p>`; }
 /* けっか画面：あたらしく できたこと */
 const growNews=L=>L&&L.length?`<div class="gnews">${L.map((q,i)=>`<div class="pop" style="animation-delay:${.15*i}s"><span>${faceOf(q[0])}</span>${q[1]}</div>`).join('')}</div>`:'';
-const restMsg=()=>{ const g=gme(); return g&&g.today.sec>=GROW.REST_SEC?'<p class="gtip">🍵 きょうは たくさん 体を うごかしたね。水を のんで、ゆっくり 休もう。つづきは また あした！</p>':''; };
+const restHtml=()=>{ const g=gme(), q=ST.me; if(!g||!q||g.today.sec<GROW.REST_SEC) return ''; return q.resting?`🍵 <b>きょうは おしまい！</b> よく うごいたね。つぎに あそぶ 日に、🪙 ＋${q.restCoin}まい もらえるよ。水を のんで、ゆっくり 休もう。`:`🍵 きょうは たくさん 体を うごかしたね。水を のんで 休もう。ここで おしまいに すると、つぎに あそぶ 日に <b>🪙 ＋${q.restCoin}まい</b>！<br><button class="btn o sm" onclick="restGo()">🍵 きょうは おしまいに する</button>`; };
+const restMsg=()=>{ const h=restHtml(); return h?`<div class="gtip rest">${h}</div>`:''; };
+async function restGo(){ try{ ST.me=await run('rest',ST.no); SE.ok(); document.querySelectorAll('.gtip.rest').forEach(e=>e.innerHTML=restHtml()); restHome(); }catch(e){ toast(String(e)); } }
+const restHome=()=>{ const b=$('restBox'); if(b) b.innerHTML=restMsg(); };

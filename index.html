@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&family=Kaisei+Decol:wght@700&family=Fredoka:wght@600&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=8c24dce5">
+<link rel="stylesheet" href="style.css?v=d1a6be7d">
 </head>
 <body>
 <!-- ===== オープニング（opening.js） ===== -->
@@ -40,7 +40,7 @@
   <div class="stepn" data-wi="n2">2</div><h2 data-w="mode">なにで あそぶ？</h2>
   <div class="chips mtabs" id="mTabs"></div>
   <div class="modes" id="cMode"></div>
-  <p class="muted" style="margin:8px 0 0">🪙 どの モードでも コインが もらえるよ。たくさん 体を うごかすほど「💓 うんどうコイン」が ふえる！</p>
+  <p class="muted" style="margin:8px 0 0">🪙 どの モードでも コインが もらえるよ。きょう はじめて あそぶ ゲームは ＋10まい！ いろいろ あそんで みよう。たくさん 体を うごかすほど「💓 うんどうコイン」が ふえる！</p>
  </div>
  <div class="card hc">
   <div class="stepn" data-wi="n3">3</div><h2 data-w="prep">じゅんび</h2>
@@ -60,7 +60,7 @@
     <div><div class="e" data-pl="mv_squat">🐝</div><b>しゃがむ</b><span class="muted">ハチの 下を くぐる</span></div>
    </div>
    <p class="muted" style="margin:10px 0 0">🪙 点数：コインを とると ＋10点。ぶつかると −20点。</p>
-   <p class="muted" style="margin:6px 0 0">🪙 コインの もらい方（どの モードでも 同じ）<br>① あそびの 中で とった コイン　② 💓 うんどうコイン：歩く・ジャンプ・しゃがむ などで 体を うごかした 回数が 多いほど ふえる（強さが「ふつう」で ＋2、「しっかり」で ＋5）　③ 50m すすむごとに 1まい　④ モードの ボーナス　⑤ その日 はじめての ＋5まい</p>
+   <p class="muted" style="margin:6px 0 0">🪙 コインの もらい方（どの モードでも 同じ）<br>① あそびの 中で とった コイン　② 💓 うんどうコイン：歩く・ジャンプ・しゃがむ などで 体を うごかした 回数が 多いほど ふえる（強さが「ふつう」で ＋2、「しっかり」で ＋5）　③ 50m すすむごとに 1まい　④ モードの ボーナス　⑤ その日 はじめての ＋5まい　⑥ その日 はじめて あそぶ ゲームは、1しゅるいごとに ＋10まい　⑦ 15分 あそんだ 日に「きょうは おしまい」に すると、つぎに あそぶ 日に ＋30まい。1日に もらえる まいすうの 上限は ないよ</p>
   </details>
  </div>
  <div class="quick">
@@ -69,7 +69,9 @@
   <button onclick="jump('rk')"><i data-wi="rank">🏆</i>ランキング</button><button onclick="jump('route')"><i data-wi="trip">🗾</i>日本たび</button>
  </div>
  <div class="card" id="grow"><h2 data-w="map map">🗺 ウゴ！の ぼうけん</h2><div class="stabs" id="growTabs"></div><div id="growBody"></div></div>
+ <div id="restBox"></div>
  <div id="seasonBox"></div>
+ <div class="card" id="boxCard"></div>
  <div class="card"><h2 data-w="trip trip">🗾 みんなで 日本たび</h2><div class="muted">この 端末で あそんだ みんなの きょりを 合わせて、東京から 日本を たびするよ。</div>
   <div class="route" id="route"></div><div class="mcard"><div class="pbar"><i id="jBar" style="width:0"></i></div><b id="jTxt"></b></div></div>
  <div class="card"><h2 data-w="mission mission">📅 今週の ミッション</h2><div id="mis" class="muted">よみこみ中…</div></div>
@@ -109,24 +111,26 @@
  <canvas id="cv"></canvas>
  <div id="pip"><canvas id="pipCv"></canvas><span id="pipTag"></span></div>
  <button id="pauseBtn" onclick="pauseGame()">⏸ ひと休み</button>
+ <canvas id="goalCv" aria-hidden="true"></canvas>
  <div id="over"><div class="card center" id="overBody" style="max-width:640px;width:92%"></div></div>
 </section>
 
 <div class="toast" id="toast"></div>
 
 <script src="opening.js?v=7e270144"></script>
-<script src="grow.js?v=cd6c4440"></script>
-<script src="store.js?v=d495de90"></script>
+<script src="grow.js?v=42e8cc34"></script>
+<script src="store.js?v=0dd1b5a7"></script>
 <script src="throw.js?v=32fb0c81"></script>
 <script src="stages.js?v=8e26ef99"></script>
 <script src="words.js?v=e34c2432"></script>
 <script src="ui.js?v=489aba11"></script>
-<script src="titles.js?v=9c6c9297"></script>
+<script src="titles.js?v=9352f76d"></script>
 <script src="manabi.js?v=c5e58cda"></script>
-<script src="menu.js?v=32ded03b"></script>
-<script src="app.js?v=cea1c7a6"></script>
+<script src="menu.js?v=57aabfa2"></script>
+<script src="app.js?v=7a1daba6"></script>
+<script src="goal.js?v=51a0c97d"></script>
 <script src="toss.js?v=aacc3d7f"></script>
 <script src="plus.js?v=4f80af68"></script>
-<script type="module" src="scene3d.js?v=39008ec1"></script>
+<script type="module" src="scene3d.js?v=5803824a"></script>
 </body>
 </html>
